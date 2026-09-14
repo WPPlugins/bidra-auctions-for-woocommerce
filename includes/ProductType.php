@@ -1,0 +1,165 @@
+<?php
+
+namespace BidraAuctionsForWooCommerce;
+
+use BidraAuctionsForWooCommerce\Products\AuctionProduct;
+
+defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
+
+/**
+ * Registers the auction product type and the catalog rules around it.
+ *
+ * @since 1.0.0
+ * @package BidraAuctionsForWooCommerce
+ */
+class ProductType {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 */
+	public function __construct() {
+		add_action( 'init', array( $this, 'register_taxonomy' ), 5 );
+		add_filter( 'product_type_selector', array( $this, 'add_product_type' ) );
+		add_filter( 'woocommerce_product_class', array( $this, 'product_class' ), 10, 2 );
+		add_filter( 'woocommerce_product_query_tax_query', array( $this, 'filter_tax_query' ) );
+	}
+
+	/**
+	 * Register the auction visibility taxonomy.
+	 *
+	 * The taxonomy mirrors the way WooCommerce uses `product_visibility`: it keeps the
+	 * catalog queries on indexed term relationships instead of slow meta lookups.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
+	public function register_taxonomy() {
+		register_taxonomy(
+			'auction_visibility',
+			array( 'product' ),
+			array(
+				'hierarchical'      => false,
+				'show_ui'           => false,
+				'show_in_nav_menus' => false,
+				'show_admin_column' => false,
+				'query_var'         => is_admin(),
+				'rewrite'           => false,
+				'public'            => false,
+			)
+		);
+	}
+
+	/**
+	 * Add the auction type to the product type selector.
+	 *
+	 * @param array $types Existing product types.
+	 *
+	 * @since 1.0.0
+	 * @return array Product types including the auction type.
+	 */
+	public function add_product_type( $types ) {
+		$types['auction'] = __( 'Auction', 'bidra-auctions-for-woocommerce' );
+
+		return $types;
+	}
+
+	/**
+	 * Map the auction product type to its class.
+	 *
+	 * @param string $classname    Class name WooCommerce resolved.
+	 * @param string $product_type Product type.
+	 *
+	 * @since 1.0.0
+	 * @return string Class name to instantiate.
+	 */
+	public function product_class( $classname, $product_type ) {
+		if ( 'auction' === $product_type ) {
+			$classname = AuctionProduct::class;
+		}
+
+		return $classname;
+	}
+
+	/**
+	 * Apply the catalog visibility rules to the product query.
+	 *
+	 * @param array $tax_query Existing tax query.
+	 *
+	 * @since 1.0.0
+	 * @return array Modified tax query.
+	 */
+	public function filter_tax_query( $tax_query ) {
+		if ( is_admin() ) {
+			return $tax_query;
+		}
+
+		// Keep auctions off the main shop page when the store asks for it.
+		if ( is_shop() && 'yes' === get_option( 'bafw_hide_from_shop', 'no' ) ) {
+			$tax_query[] = array(
+				'taxonomy' => 'product_type',
+				'field'    => 'slug',
+				'terms'    => array( 'auction' ),
+				'operator' => 'NOT IN',
+			);
+
+			return $tax_query;
+		}
+
+		$hidden = array();
+
+		if ( 'yes' !== get_option( 'bafw_show_finished', 'no' ) ) {
+			$hidden[] = 'finished';
+		}
+
+		if ( 'yes' !== get_option( 'bafw_show_future', 'yes' ) ) {
+			$hidden[] = 'future';
+		}
+
+		if ( ! empty( $hidden ) ) {
+			$tax_query[] = array(
+				'taxonomy' => 'auction_visibility',
+				'field'    => 'slug',
+				'terms'    => $hidden,
+				'operator' => 'NOT IN',
+			);
+		}
+
+		return $tax_query;
+	}
+
+	/**
+	 * Synchronise the auction visibility terms with the auction state.
+	 *
+	 * @param AuctionProduct $auction Auction product object.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
+	public static function sync_visibility( $auction ) {
+		if ( ! $auction instanceof AuctionProduct ) {
+			return;
+		}
+
+		$terms = array();
+
+		if ( $auction->is_scheduled() ) {
+			$terms[] = 'future';
+		}
+
+		if ( $auction->is_closed() ) {
+			$terms[] = 'finished';
+
+			if ( $auction->get_winner_id() ) {
+				$terms[] = 'sold';
+			}
+		}
+
+		if ( $auction->is_buy_now_available() ) {
+			$terms[] = 'buy-now';
+		}
+
+		wp_set_post_terms( $auction->get_id(), $terms, 'auction_visibility', false );
+	}
+}
