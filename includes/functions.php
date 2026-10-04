@@ -266,6 +266,32 @@ function bafw_format_duration( $seconds ) {
 }
 
 /**
+ * Convert a site-local date string into a Unix timestamp.
+ *
+ * Auction dates and bid dates are stored in the site timezone. They must not be passed
+ * to wc_string_to_timestamp() or strtotime(), which read the string as UTC and would
+ * shift every date by the site's UTC offset.
+ *
+ * @param string $date Date in `Y-m-d H:i:s` format, site local time.
+ *
+ * @since 1.0.1
+ * @return int Unix timestamp, or 0 when the date is empty or invalid.
+ */
+function bafw_local_to_timestamp( $date ) {
+	if ( empty( $date ) ) {
+		return 0;
+	}
+
+	try {
+		$datetime = new DateTimeImmutable( (string) $date, wp_timezone() );
+	} catch ( Exception $e ) {
+		return 0;
+	}
+
+	return $datetime->getTimestamp();
+}
+
+/**
  * Format a date for display in the auction UI.
  *
  * @param string $date Date string in `Y-m-d H:i:s` format, site local time.
@@ -278,7 +304,7 @@ function bafw_format_date( $date ) {
 		return '';
 	}
 
-	$timestamp = wc_string_to_timestamp( $date );
+	$timestamp = bafw_local_to_timestamp( $date );
 
 	if ( ! $timestamp ) {
 		return '';

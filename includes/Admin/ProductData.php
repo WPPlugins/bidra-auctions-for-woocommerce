@@ -271,10 +271,10 @@ class ProductData {
 		$product->set_buy_now_price( max( 0, (float) $buy_now_price ) );
 		$product->set_start_date( $start_date );
 		$product->set_end_date( $end_date );
-		$product->set_started( ! $start_date || wc_string_to_timestamp( $start_date ) <= time() );
+		$product->set_started( ! $start_date || bafw_local_to_timestamp( $start_date ) <= time() );
 
 		// A reopened auction should accept bids again.
-		if ( $end_date && wc_string_to_timestamp( $end_date ) > time() ) {
+		if ( $end_date && bafw_local_to_timestamp( $end_date ) > time() ) {
 			$product->set_closed( false );
 			$product->set_fail_reason( '' );
 			$product->set_winner_id( 0 );
@@ -315,7 +315,7 @@ class ProductData {
 			$errors[] = __( 'Auction: please set the date and time the auction should end.', 'bidra-auctions-for-woocommerce' );
 		}
 
-		if ( $start_date && $end_date && wc_string_to_timestamp( $end_date ) <= wc_string_to_timestamp( $start_date ) ) {
+		if ( $start_date && $end_date && bafw_local_to_timestamp( $end_date ) <= bafw_local_to_timestamp( $start_date ) ) {
 			$errors[] = __( 'Auction: the end date must be later than the start date.', 'bidra-auctions-for-woocommerce' );
 		}
 

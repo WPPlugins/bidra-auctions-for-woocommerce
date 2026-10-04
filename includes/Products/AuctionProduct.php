@@ -151,7 +151,7 @@ class AuctionProduct extends \WC_Product {
 	public function get_start_timestamp() {
 		$date = $this->get_start_date();
 
-		return $date ? (int) wc_string_to_timestamp( $date ) : 0;
+		return $date ? bafw_local_to_timestamp( $date ) : 0;
 	}
 
 	/**
@@ -163,7 +163,7 @@ class AuctionProduct extends \WC_Product {
 	public function get_end_timestamp() {
 		$date = $this->get_end_date();
 
-		return $date ? (int) wc_string_to_timestamp( $date ) : 0;
+		return $date ? bafw_local_to_timestamp( $date ) : 0;
 	}
 
 	/*

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.0\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-14T17:33:55+00:00\n"
+"POT-Creation-Date: 2026-10-04T17:19:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
@@ -527,7 +527,7 @@ msgid "Contact support"
 msgstr ""
 
 #: includes/Admin/views/settings.php:281
-#: includes/Admin/views/settings.php:295
+#: includes/Admin/views/settings.php:296
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -540,7 +540,7 @@ msgid "Proxy (automatic) bidding"
 msgstr ""
 
 #: includes/Admin/views/settings.php:287
-msgid "Reverse and sealed-bid auctions"
+msgid "Sealed-bid auctions"
 msgstr ""
 
 #: includes/Admin/views/settings.php:288
@@ -552,11 +552,15 @@ msgid "Automatic relisting"
 msgstr ""
 
 #: includes/Admin/views/settings.php:290
-msgid "Closing soon and payment reminder emails"
+msgid "Payment deadlines and second-chance offers"
 msgstr ""
 
 #: includes/Admin/views/settings.php:291
-msgid "Frontend auction submission"
+msgid "Closing soon and payment reminder emails"
+msgstr ""
+
+#: includes/Admin/views/settings.php:292
+msgid "Auction reports and CSV export"
 msgstr ""
 
 #: includes/Admin/views/winners.php:15

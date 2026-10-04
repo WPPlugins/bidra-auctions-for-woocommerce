@@ -284,14 +284,15 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 						<p><?php esc_html_e( 'Unlock the auction types and automation that serious sellers rely on:', 'bidra-auctions-for-woocommerce' ); ?></p>
 						<ul class="bafw-feature-list">
 							<li><?php esc_html_e( 'Proxy (automatic) bidding', 'bidra-auctions-for-woocommerce' ); ?></li>
-							<li><?php esc_html_e( 'Reverse and sealed-bid auctions', 'bidra-auctions-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Sealed-bid auctions', 'bidra-auctions-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Anti-sniping auto-extend', 'bidra-auctions-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Automatic relisting', 'bidra-auctions-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Payment deadlines and second-chance offers', 'bidra-auctions-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Closing soon and payment reminder emails', 'bidra-auctions-for-woocommerce' ); ?></li>
-							<li><?php esc_html_e( 'Frontend auction submission', 'bidra-auctions-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Auction reports and CSV export', 'bidra-auctions-for-woocommerce' ); ?></li>
 						</ul>
 						<p>
-							<a href="https://beautifulplugins.com/plugins/bidra-auctions-pro/?utm_source=plugin&#038;utm_medium=settings&#038;utm_campaign=upgrade" target="_blank" rel="noopener noreferrer" class="button button-primary">
+							<a href="https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/?utm_source=plugin&#038;utm_medium=settings&#038;utm_campaign=upgrade" target="_blank" rel="noopener noreferrer" class="button button-primary">
 								<?php esc_html_e( 'Upgrade to Pro', 'bidra-auctions-for-woocommerce' ); ?>
 							</a>
 						</p>

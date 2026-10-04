@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,7 +194,7 @@ No. Self bidding inflates the price artificially and is blocked by default. Deve
 
 = Does the plugin support automatic (proxy) bidding? =
 
-Automatic bidding, reverse auctions, sealed-bid auctions, anti-sniping auto-extend and automatic relisting are part of the Pro add-on. The free plugin covers standard ascending auctions end to end.
+Automatic (proxy) bidding, sealed-bid auctions, anti-sniping auto-extend, automatic relisting and payment deadlines are part of the Pro add-on. The free plugin covers standard ascending auctions end to end.
 
 = Will my data be deleted if I remove the plugin? =
 
@@ -212,10 +212,18 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Changelog ==
 
+= 1.0.1 =
+* Fix: Auction start and end times were shifted by the site's UTC offset on sites whose timezone is not UTC, so auctions could open, close and display at the wrong time. Dates are now read in the site timezone.
+* New: `bafw_local_to_timestamp()` helper for converting auction and bid dates to timestamps.
+* Tweak: Updated the Pro feature list on the settings screen.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes auction start and end times on sites whose timezone is not UTC. Recommended for all users.
 
 = 1.0.0 =
 Initial release of Bidra Auctions for WooCommerce.
@@ -243,6 +251,7 @@ The plugin makes no external HTTP requests, loads no remote assets, sets no cook
 * `bafw_get_bidder_name( $user_id )` — the bidder name, masked when the setting is enabled.
 * `bafw_get_max_bid_amount()` — the configured single-bid ceiling.
 * `bafw_get_account_auctions_url( $view )` — URL of a My Account auctions view.
+* `bafw_local_to_timestamp( $date )` — convert a stored auction or bid date (site timezone) into a Unix timestamp.
 * `bafw_format_date( $date )`, `bafw_format_duration( $seconds )` — display helpers.
 * `bafw_get_template( $name, $args )`, `bafw_get_template_html( $name, $args )` — load a plugin template.
 
