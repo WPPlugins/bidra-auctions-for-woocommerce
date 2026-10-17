@@ -10,6 +10,7 @@ return array(
     'BidraAuctionsForWooCommerce\\Admin\\Admin' => $baseDir . '/includes/Admin/Admin.php',
     'BidraAuctionsForWooCommerce\\Admin\\ListTables\\BidsTable' => $baseDir . '/includes/Admin/ListTables/BidsTable.php',
     'BidraAuctionsForWooCommerce\\Admin\\ListTables\\WinnersTable' => $baseDir . '/includes/Admin/ListTables/WinnersTable.php',
+    'BidraAuctionsForWooCommerce\\Admin\\Notices' => $baseDir . '/includes/Admin/Notices.php',
     'BidraAuctionsForWooCommerce\\Admin\\ProductData' => $baseDir . '/includes/Admin/ProductData.php',
     'BidraAuctionsForWooCommerce\\Admin\\Products' => $baseDir . '/includes/Admin/Products.php',
     'BidraAuctionsForWooCommerce\\Ajax' => $baseDir . '/includes/Ajax.php',

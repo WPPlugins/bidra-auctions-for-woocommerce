@@ -25,6 +25,7 @@ class ComposerStaticInit53e0009af2522ee4a344d7add817a2ec
         'BidraAuctionsForWooCommerce\\Admin\\Admin' => __DIR__ . '/../..' . '/includes/Admin/Admin.php',
         'BidraAuctionsForWooCommerce\\Admin\\ListTables\\BidsTable' => __DIR__ . '/../..' . '/includes/Admin/ListTables/BidsTable.php',
         'BidraAuctionsForWooCommerce\\Admin\\ListTables\\WinnersTable' => __DIR__ . '/../..' . '/includes/Admin/ListTables/WinnersTable.php',
+        'BidraAuctionsForWooCommerce\\Admin\\Notices' => __DIR__ . '/../..' . '/includes/Admin/Notices.php',
         'BidraAuctionsForWooCommerce\\Admin\\ProductData' => __DIR__ . '/../..' . '/includes/Admin/ProductData.php',
         'BidraAuctionsForWooCommerce\\Admin\\Products' => __DIR__ . '/../..' . '/includes/Admin/Products.php',
         'BidraAuctionsForWooCommerce\\Ajax' => __DIR__ . '/../..' . '/includes/Ajax.php',

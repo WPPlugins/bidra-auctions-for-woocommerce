@@ -316,6 +316,7 @@ class Plugin {
 			new Admin\Actions();
 			new Admin\ProductData();
 			new Admin\Products();
+			new Admin\Notices();
 		}
 
 		/**

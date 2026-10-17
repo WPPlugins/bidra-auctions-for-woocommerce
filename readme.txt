@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,11 +12,11 @@ Turn any WooCommerce product into a live auction with bidding, countdown timers,
 
 == Description ==
 
-**Bidra Auctions for WooCommerce** adds a complete auction product type to your WooCommerce store. Create a listing, set a start price and an end time, and let your customers bid against each other. When the clock runs out the plugin picks the winner, emails them a payment link, and hands the order over to your normal WooCommerce checkout.
+[**Bidra Auctions for WooCommerce**](https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/) adds a complete auction product type to your WooCommerce store. Create a listing, set a start price and an end time, and let your customers bid against each other. When the clock runs out the plugin picks the winner, emails them a payment link, and hands the order over to your normal WooCommerce checkout.
 
 It is built in the WooCommerce way: auctions are real products, so your themes, payment gateways, shipping rules, taxes and reports all keep working exactly as they do today.
 
-[**Support**](https://beautifulplugins.com/contact/)
+[**🚀 Upgrade to Pro**](https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/) | [**📄 Plugin Documentation**](https://beautifulplugins.com/docs/bidra-auctions-for-woocommerce/) | [**💻 Support**](https://beautifulplugins.com/support/)
 
 ### Everything you need to run an auction
 
@@ -212,6 +212,10 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Changelog ==
 
+= 1.0.3 =
+* New: Admin notices for announcements and offers, with "Remind Me Later" and "Dismiss" options.
+* Tweak: Added Pro, documentation and support links to the plugin description.
+
 = 1.0.1 =
 * Fix: Auction start and end times were shifted by the site's UTC offset on sites whose timezone is not UTC, so auctions could open, close and display at the wrong time. Dates are now read in the site timezone.
 * New: `bafw_local_to_timestamp()` helper for converting auction and bid dates to timestamps.
@@ -222,11 +226,8 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Upgrade Notice ==
 
-= 1.0.1 =
-Fixes auction start and end times on sites whose timezone is not UTC. Recommended for all users.
-
-= 1.0.0 =
-Initial release of Bidra Auctions for WooCommerce.
+= 1.0.3 =
+Adds dismissible admin notices for announcements and offers.
 
 == Privacy Policy ==
 
