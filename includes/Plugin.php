@@ -140,6 +140,11 @@ class Plugin {
 		add_action( 'admin_notices', array( $this, 'display_flash_notices' ), 12 );
 		add_action( 'admin_notices', array( $this, 'dependency_notice' ) );
 		add_action( 'woocommerce_init', array( $this, 'init' ) );
+
+		// Admin notices don't depend on WooCommerce, so load them outside of init().
+		if ( is_admin() ) {
+			new Admin\Notices();
+		}
 	}
 
 	/**
@@ -316,7 +321,6 @@ class Plugin {
 			new Admin\Actions();
 			new Admin\ProductData();
 			new Admin\Products();
-			new Admin\Notices();
 		}
 
 		/**

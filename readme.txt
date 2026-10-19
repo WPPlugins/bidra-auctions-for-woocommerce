@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,6 +212,10 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Changelog ==
 
+= 1.0.4 =
+* Fix: Bidra Auctions Pro promotions are no longer shown when Pro is active.
+* Tweak: Admin notices are now shown to users who can manage options, and no longer depend on WooCommerce being active.
+
 = 1.0.3 =
 * New: Admin notices for announcements and offers, with "Remind Me Later" and "Dismiss" options.
 * Tweak: Added Pro, documentation and support links to the plugin description.
@@ -225,6 +229,9 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Hides Pro promotions when Bidra Auctions Pro is active.
 
 = 1.0.3 =
 Adds dismissible admin notices for announcements and offers.

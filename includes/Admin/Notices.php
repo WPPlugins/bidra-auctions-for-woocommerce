@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
  * important announcements and other admin notifications.
  *
  * Notices are shown on every admin screen (no screen limitation) to users who
- * can manage WooCommerce, and never on the frontend.
+ * can manage options, and never on the frontend. They don't depend on WooCommerce.
  *
  * Notice array structure:
  * - id (required)          : Unique identifier for the notice.
@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
  * - start_date (optional)  : Start date in Y-m-d format (site timezone).
  * - end_date (optional)    : End date in Y-m-d format (site timezone).
  * - remind_days (optional) : Days to remind later (default: 2).
+ * - hide_if_pro (optional) : Hide the notice when Bidra Auctions Pro is active (default: false).
  *
  * @since 1.0.3
  * @package BidraAuctionsForWooCommerce\Admin
@@ -62,6 +63,7 @@ class Notices {
 	 *         'start_date'  => '2026-11-20',
 	 *         'end_date'    => '2026-12-03',
 	 *         'remind_days' => 2,
+	 *         'hide_if_pro' => true,
 	 *     ),
 	 *
 	 * @since 1.0.3
@@ -79,6 +81,7 @@ class Notices {
 				'start_date'  => '2026-10-17',
 				'end_date'    => '2026-10-31',
 				'remind_days' => 2,
+				'hide_if_pro' => true,
 			),
 		);
 
@@ -128,7 +131,12 @@ class Notices {
 	 * @return bool
 	 */
 	public function should_display_notice( $notice ) {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		// Pro promotions are pointless once Pro is installed.
+		if ( ! empty( $notice['hide_if_pro'] ) && $this->is_pro_active() ) {
 			return false;
 		}
 
@@ -374,7 +382,7 @@ class Notices {
 	protected function get_requested_notice() {
 		check_ajax_referer( 'bafw_notices_nonce', 'nonce' );
 
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'bidra-auctions-for-woocommerce' ) ), 403 );
 		}
 
@@ -386,6 +394,16 @@ class Notices {
 		}
 
 		return $notice;
+	}
+
+	/**
+	 * Check whether Bidra Auctions Pro is active.
+	 *
+	 * @since 1.0.4
+	 * @return bool
+	 */
+	protected function is_pro_active() {
+		return defined( 'BAFW_PRO_VERSION' );
 	}
 
 	/**

@@ -2,21 +2,21 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.3\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-17T08:12:22+00:00\n"
+"POT-Creation-Date: 2026-10-19T20:36:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: bidra-auctions-for-woocommerce.php
-#: includes/Plugin.php:232
+#: includes/Plugin.php:237
 msgid "Bidra Auctions for WooCommerce"
 msgstr ""
 
@@ -75,7 +75,7 @@ msgid "Winners"
 msgstr ""
 
 #: includes/Admin/Admin.php:89
-#: includes/Plugin.php:186
+#: includes/Plugin.php:191
 msgid "Settings"
 msgstr ""
 
@@ -181,48 +181,48 @@ msgstr ""
 msgid "No auctions have been won yet."
 msgstr ""
 
-#: includes/Admin/Notices.php:75
+#: includes/Admin/Notices.php:77
 msgid "🎃 Halloween Sale - Flat 60% OFF Bidra Auctions Pro!"
 msgstr ""
 
-#: includes/Admin/Notices.php:76
+#: includes/Admin/Notices.php:78
 msgid "Get 60% off <strong>Bidra Auctions Pro</strong> with code \"<strong>SPOOKY60</strong>\". Unlock proxy bidding, sealed-bid auctions, anti-sniping, automatic relisting, payment deadlines, auction reports and more. Hurry, the offer ends on Halloween!"
 msgstr ""
 
-#: includes/Admin/Notices.php:77
+#: includes/Admin/Notices.php:79
 msgid "Claim Flat 60% Off Now"
 msgstr ""
 
-#: includes/Admin/Notices.php:193
+#: includes/Admin/Notices.php:201
 msgid "Learn More"
 msgstr ""
 
-#: includes/Admin/Notices.php:214
+#: includes/Admin/Notices.php:222
 msgid "Remind Me Later"
 msgstr ""
 
-#: includes/Admin/Notices.php:218
+#: includes/Admin/Notices.php:226
 msgid "Dismiss (Never Show Again)"
 msgstr ""
 
-#: includes/Admin/Notices.php:287
+#: includes/Admin/Notices.php:295
 #: includes/Frontend/Frontend.php:111
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: includes/Admin/Notices.php:345
+#: includes/Admin/Notices.php:353
 msgid "Notice dismissed successfully."
 msgstr ""
 
-#: includes/Admin/Notices.php:362
+#: includes/Admin/Notices.php:370
 msgid "You will be reminded later."
 msgstr ""
 
-#: includes/Admin/Notices.php:378
+#: includes/Admin/Notices.php:386
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Admin/Notices.php:385
+#: includes/Admin/Notices.php:393
 msgid "Invalid notice ID."
 msgstr ""
 
@@ -914,7 +914,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: plugin name, 2: minimum WooCommerce version.
-#: includes/Plugin.php:231
+#: includes/Plugin.php:236
 #, php-format
 msgid "%1$s requires WooCommerce %2$s or newer to be installed and active."
 msgstr ""
