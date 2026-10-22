@@ -230,6 +230,76 @@ class Scheduler {
 	}
 
 	/**
+	 * End a running auction straight away.
+	 *
+	 * The outcome is resolved as if the end time had just passed: the highest bidder
+	 * wins when the reserve is met.
+	 *
+	 * @param AuctionProduct $auction Auction product object.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	public static function end_now( $auction ) {
+		if ( ! $auction instanceof AuctionProduct || $auction->is_closed() ) {
+			return;
+		}
+
+		$auction->set_end_date( current_time( 'mysql' ) );
+
+		self::close_auction( $auction );
+	}
+
+	/**
+	 * Close an auction as sold outside the store.
+	 *
+	 * Used when the store sells the lot directly, so there is no winning bidder or order.
+	 * The auction is closed, recorded as sold and paid, and taken out of stock.
+	 *
+	 * @param AuctionProduct $auction Auction product object.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	public static function mark_sold_offline( $auction ) {
+		if ( ! $auction instanceof AuctionProduct || $auction->is_sold() ) {
+			return;
+		}
+
+		$was_closed = $auction->is_closed();
+
+		if ( ! $was_closed ) {
+			$auction->set_end_date( current_time( 'mysql' ) );
+		}
+
+		$auction->set_closed( true );
+		$auction->set_started( true );
+		$auction->set_fail_reason( '' );
+		$auction->set_winner_id( 0 );
+		$auction->set_sold_offline( true );
+		$auction->set_paid( true );
+		$auction->set_stock_status( 'outofstock' );
+		$auction->sync_price();
+		$auction->save();
+
+		ProductType::sync_visibility( $auction );
+
+		// An auction that already closed unsold has announced its closing before.
+		if ( ! $was_closed ) {
+			/** This action is documented in includes/Scheduler.php */
+			do_action( 'bafw_auction_closed', $auction, 0, '' );
+		}
+
+		/**
+		 * Fires when an auction is marked as sold outside the store.
+		 *
+		 * @since 1.0.5
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		do_action( 'bafw_auction_sold_offline', $auction );
+	}
+
+	/**
 	 * Get the IDs of auctions whose start time has passed.
 	 *
 	 * @param int $limit Maximum number of IDs to return.

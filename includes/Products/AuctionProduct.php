@@ -242,6 +242,16 @@ class AuctionProduct extends \WC_Product {
 		return 'yes' === $this->get_meta( '_bafw_paid' );
 	}
 
+	/**
+	 * Check whether the store marked the auction as sold outside the store.
+	 *
+	 * @since 1.0.5
+	 * @return bool True when the lot was sold offline.
+	 */
+	public function is_sold_offline() {
+		return 'yes' === $this->get_meta( '_bafw_sold_offline' );
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Lifecycle helpers.
@@ -313,6 +323,20 @@ class AuctionProduct extends \WC_Product {
 	 */
 	public function is_failed() {
 		return $this->is_closed() && '' !== $this->get_fail_reason();
+	}
+
+	/**
+	 * Check whether the auction closed with a sale.
+	 *
+	 * A lot is sold when it closed with a winning bidder, when it was bought with Buy It
+	 * Now (guest buyers have no user ID, only an order), or when the store marked it as
+	 * sold outside the store.
+	 *
+	 * @since 1.0.5
+	 * @return bool True when the auction has been sold.
+	 */
+	public function is_sold() {
+		return $this->is_closed() && ( $this->get_winner_id() > 0 || $this->get_auction_order_id() > 0 || $this->is_sold_offline() );
 	}
 
 	/**
@@ -432,7 +456,8 @@ class AuctionProduct extends \WC_Product {
 	 * @return bool True when the item can be bought instantly.
 	 */
 	public function is_buy_now_available() {
-		if ( ! $this->has_buy_now() || ! $this->is_running() ) {
+		// A paid auction has already been sold, so it must never be bought a second time.
+		if ( ! $this->has_buy_now() || ! $this->is_running() || $this->is_paid() ) {
 			return false;
 		}
 
@@ -713,6 +738,18 @@ class AuctionProduct extends \WC_Product {
 	 */
 	public function set_paid( $value ) {
 		$this->update_meta_data( '_bafw_paid', wc_bool_to_string( $value ) );
+	}
+
+	/**
+	 * Mark the auction as sold, or not sold, outside the store.
+	 *
+	 * @param bool $value Whether the lot was sold offline.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	public function set_sold_offline( $value ) {
+		$this->update_meta_data( '_bafw_sold_offline', wc_bool_to_string( $value ) );
 	}
 
 	/**

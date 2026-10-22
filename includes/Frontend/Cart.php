@@ -21,6 +21,7 @@ class Cart {
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate_add_to_cart' ), 10, 2 );
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'set_cart_item_prices' ), 20 );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'link_order' ), 10, 3 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'link_store_api_order' ) );
 		add_action( 'woocommerce_order_status_processing', array( $this, 'mark_paid' ) );
 		add_action( 'woocommerce_order_status_completed', array( $this, 'mark_paid' ) );
 		add_action( 'woocommerce_order_status_cancelled', array( $this, 'mark_unpaid' ) );
@@ -138,13 +139,7 @@ class Cart {
 			}
 
 			// A Buy It Now purchase closes the auction immediately.
-			if ( ! $auction->is_closed() && $auction->is_buy_now_available() ) {
-				$auction->set_current_bid( $auction->get_buy_now_price() );
-				$auction->set_current_bidder( $order->get_customer_id() );
-				$auction->set_winner_id( $order->get_customer_id() );
-				$auction->set_closed( true );
-				$auction->set_fail_reason( '' );
-			}
+			$this->maybe_close_with_buy_now( $auction, $order );
 
 			$auction->set_auction_order_id( $order_id );
 			$auction->sync_price();
@@ -152,6 +147,45 @@ class Cart {
 
 			\BidraAuctionsForWooCommerce\ProductType::sync_visibility( $auction );
 		}
+	}
+
+	/**
+	 * Record the order an auction was bought with from the block-based checkout.
+	 *
+	 * The Checkout block does not fire `woocommerce_checkout_order_processed`, so the
+	 * Store API equivalent is mapped onto the same handler.
+	 *
+	 * @param \WC_Order $order Order object.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	public function link_store_api_order( $order ) {
+		if ( $order instanceof \WC_Order ) {
+			$this->link_order( $order->get_id(), array(), $order );
+		}
+	}
+
+	/**
+	 * Close a running auction as bought with Buy It Now.
+	 *
+	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+	 * @param \WC_Order                                            $order   Order the auction was bought with.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	private function maybe_close_with_buy_now( $auction, $order ) {
+		if ( $auction->is_closed() || ! $auction->is_buy_now_available() ) {
+			return;
+		}
+
+		$auction->set_current_bid( $auction->get_buy_now_price() );
+		$auction->set_current_bidder( $order->get_customer_id() );
+		$auction->set_winner_id( $order->get_customer_id() );
+		$auction->set_end_date( current_time( 'mysql' ) );
+		$auction->set_closed( true );
+		$auction->set_fail_reason( '' );
 	}
 
 	/**
@@ -201,8 +235,27 @@ class Cart {
 				continue;
 			}
 
+			// Orders that skipped the checkout handlers, such as orders created in the
+			// admin, still close the auction once they are paid.
+			if ( $paid ) {
+				$this->maybe_close_with_buy_now( $auction, $order );
+
+				if ( $auction->is_closed() && ! $auction->get_auction_order_id() ) {
+					$auction->set_auction_order_id( $order_id );
+				}
+			}
+
 			$auction->set_paid( $paid );
+
+			// A paid lot is gone; an unpaid one goes back in stock so its winner can pay.
+			if ( $auction->is_closed() ) {
+				$auction->set_stock_status( $paid ? 'outofstock' : 'instock' );
+			}
+
+			$auction->sync_price();
 			$auction->save();
+
+			\BidraAuctionsForWooCommerce\ProductType::sync_visibility( $auction );
 
 			$order->add_order_note(
 				$paid

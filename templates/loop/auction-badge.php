@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.0.5
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -16,10 +16,10 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( $auction->is_closed() ) {
-	$bafw_label = $auction->get_winner_id()
+	$bafw_label = $auction->is_sold()
 		? __( 'Sold', 'bidra-auctions-for-woocommerce' )
 		: __( 'Ended', 'bidra-auctions-for-woocommerce' );
-	$bafw_class = $auction->get_winner_id() ? 'sold' : 'ended';
+	$bafw_class = $auction->is_sold() ? 'sold' : 'ended';
 } elseif ( $auction->is_scheduled() ) {
 	$bafw_label = __( 'Coming soon', 'bidra-auctions-for-woocommerce' );
 	$bafw_class = 'scheduled';

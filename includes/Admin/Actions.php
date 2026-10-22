@@ -4,6 +4,7 @@ namespace BidraAuctionsForWooCommerce\Admin;
 
 use BidraAuctionsForWooCommerce\Bidding;
 use BidraAuctionsForWooCommerce\Bids;
+use BidraAuctionsForWooCommerce\Scheduler;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
@@ -23,6 +24,7 @@ class Actions {
 	public function __construct() {
 		add_action( 'admin_post_bafw_update_settings', array( __CLASS__, 'handle_settings' ) );
 		add_action( 'admin_init', array( __CLASS__, 'handle_bid_actions' ) );
+		add_action( 'admin_post_bafw_close_auction', array( __CLASS__, 'handle_close_auction' ) );
 		add_action( 'delete_post', array( __CLASS__, 'delete_auction_bids' ) );
 	}
 
@@ -177,6 +179,74 @@ class Actions {
 				wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=bafw&tab=bids' )
 			)
 		);
+		exit;
+	}
+
+	/**
+	 * Get the URL that closes an auction manually.
+	 *
+	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+	 * @param string                                               $outcome Either `end` (resolve the bids now) or `sold` (sold outside the store).
+	 *
+	 * @since 1.0.5
+	 * @return string Action URL.
+	 */
+	public static function get_close_auction_url( $auction, $outcome ) {
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'     => 'bafw_close_auction',
+					'auction_id' => $auction->get_id(),
+					'outcome'    => $outcome,
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'bafw_close_auction_' . $auction->get_id()
+		);
+	}
+
+	/**
+	 * Close an auction from the admin, either ending it now or marking it as sold.
+	 *
+	 * @since 1.0.5
+	 * @return void
+	 */
+	public static function handle_close_auction() {
+		$auction_id = isset( $_GET['auction_id'] ) ? absint( wp_unslash( $_GET['auction_id'] ) ) : 0;
+
+		check_admin_referer( 'bafw_close_auction_' . $auction_id );
+
+		$referer = wp_get_referer();
+		$referer = $referer ? $referer : admin_url( 'edit.php?post_type=product' );
+		$outcome = isset( $_GET['outcome'] ) ? sanitize_key( wp_unslash( $_GET['outcome'] ) ) : '';
+		$auction = bafw_get_auction( $auction_id );
+
+		if ( ! $auction || ! current_user_can( 'edit_product', $auction_id ) ) {
+			bidra_auctions_for_woocommerce()->flash_notice( __( 'You do not have permission to perform this action.', 'bidra-auctions-for-woocommerce' ), 'error' );
+			wp_safe_redirect( $referer );
+			exit;
+		}
+
+		if ( 'end' === $outcome && ! $auction->is_closed() ) {
+			Scheduler::end_now( $auction );
+
+			$auction = bafw_get_auction( $auction_id );
+
+			bidra_auctions_for_woocommerce()->flash_notice(
+				$auction->is_sold()
+					? __( 'The auction has ended and the highest bidder has won.', 'bidra-auctions-for-woocommerce' )
+					: __( 'The auction has ended without a winner.', 'bidra-auctions-for-woocommerce' ),
+				'success'
+			);
+		} elseif ( 'sold' === $outcome && ! $auction->is_sold() ) {
+			Scheduler::mark_sold_offline( $auction );
+
+			bidra_auctions_for_woocommerce()->flash_notice( __( 'The auction has been closed and marked as sold.', 'bidra-auctions-for-woocommerce' ), 'success' );
+		} else {
+			bidra_auctions_for_woocommerce()->flash_notice( __( 'This auction has already closed.', 'bidra-auctions-for-woocommerce' ), 'error' );
+		}
+
+		wp_safe_redirect( $referer );
 		exit;
 	}
 

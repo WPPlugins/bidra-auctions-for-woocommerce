@@ -208,6 +208,24 @@ class ProductData {
 				</div>
 			<?php endif; ?>
 
+			<?php if ( $auction && 'auto-draft' !== $auction->get_status() && ( ! $auction->is_closed() || $auction->is_failed() ) ) : ?>
+				<div class="options_group bafw-auction-close">
+					<p class="form-field">
+						<label><?php esc_html_e( 'Close auction', 'bidra-auctions-for-woocommerce' ); ?></label>
+						<?php if ( ! $auction->is_closed() ) : ?>
+							<a class="button" href="<?php echo esc_url( Actions::get_close_auction_url( $auction, 'end' ) ); ?>">
+								<?php esc_html_e( 'End auction now', 'bidra-auctions-for-woocommerce' ); ?>
+							</a>
+						<?php endif; ?>
+						<a class="button" href="<?php echo esc_url( Actions::get_close_auction_url( $auction, 'sold' ) ); ?>">
+							<?php esc_html_e( 'Mark as sold', 'bidra-auctions-for-woocommerce' ); ?>
+						</a>
+						<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo wc_help_tip( __( 'End auction now closes bidding immediately and the highest bidder wins if the reserve is met. Mark as sold closes the auction as sold outside the store and takes it out of stock. Unsaved changes on this page are discarded.', 'bidra-auctions-for-woocommerce' ) ); ?>
+					</p>
+				</div>
+			<?php endif; ?>
+
 			<?php
 			/**
 			 * Fires at the end of the auction product data panel.
@@ -269,12 +287,27 @@ class ProductData {
 		$product->set_bid_increment( max( 0, (float) $bid_increment ) );
 		$product->set_reserve_price( max( 0, (float) $reserve_price ) );
 		$product->set_buy_now_price( max( 0, (float) $buy_now_price ) );
+		// The date field has minute precision, so compare the stored end date the same way.
+		$end_date_changed = substr( $end_date, 0, 16 ) !== substr( $product->get_end_date(), 0, 16 );
+
 		$product->set_start_date( $start_date );
 		$product->set_end_date( $end_date );
 		$product->set_started( ! $start_date || bafw_local_to_timestamp( $start_date ) <= time() );
 
+		// A closed auction is only reopened when its end date is moved into the future;
+		// auctions sold with Buy It Now can still have a future end date.
+		$reopen = ! $product->is_closed() || $end_date_changed;
+
 		// A reopened auction should accept bids again.
-		if ( $end_date && bafw_local_to_timestamp( $end_date ) > time() ) {
+		if ( $reopen && $end_date && bafw_local_to_timestamp( $end_date ) > time() ) {
+			if ( $product->is_closed() ) {
+				$product->set_auction_order_id( 0 );
+				$product->set_sold_offline( false );
+				$product->set_stock_status( 'instock' );
+			}
+
+			// A running auction cannot have been paid for yet.
+			$product->set_paid( false );
 			$product->set_closed( false );
 			$product->set_fail_reason( '' );
 			$product->set_winner_id( 0 );

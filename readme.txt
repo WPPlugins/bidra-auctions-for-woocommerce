@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,6 +212,14 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Changelog ==
 
+= 1.0.5 =
+* Fix: Buy It Now purchases made through the WooCommerce Checkout block did not close the auction, so it kept running and could be bought again. Paid orders created in the admin now close the auction too.
+* Fix: Sold auctions stayed "In stock". A paid or sold auction is now set to "Out of stock", and goes back in stock if its order is cancelled or refunded, or when the auction is reopened.
+* Fix: Saving an auction closed by Buy It Now no longer reopens it when its original end date is still in the future.
+* Fix: Guest Buy It Now purchases are now recorded as sold.
+* New: "End auction now" and "Mark as sold" actions in the Auction tab and the Products list, to close an auction early or record a sale made outside the store.
+* Dev: `AuctionProduct::is_sold()`, `Scheduler::end_now()`, `Scheduler::mark_sold_offline()` and the `bafw_auction_sold_offline` action.
+
 = 1.0.4 =
 * Fix: Bidra Auctions Pro promotions are no longer shown when Pro is active.
 * Tweak: Admin notices are now shown to users who can manage options, and no longer depend on WooCommerce being active.
@@ -229,6 +237,9 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Fixes Buy It Now not closing auctions with the Checkout block, marks sold auctions out of stock, and adds "End auction now" and "Mark as sold" actions.
 
 = 1.0.4 =
 Hides Pro promotions when Bidra Auctions Pro is active.

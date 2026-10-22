@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.0.5
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -45,7 +45,7 @@ $bafw_minimum    = $auction->get_minimum_bid();
 		<div class="bafw-auction__closed woocommerce-info">
 			<?php if ( $auction->is_winner() ) : ?>
 				<?php esc_html_e( 'Congratulations, you won this auction!', 'bidra-auctions-for-woocommerce' ); ?>
-			<?php elseif ( $auction->get_winner_id() ) : ?>
+			<?php elseif ( $auction->is_sold() ) : ?>
 				<?php esc_html_e( 'This auction has ended and the item has been sold.', 'bidra-auctions-for-woocommerce' ); ?>
 			<?php elseif ( 'reserve_not_met' === $auction->get_fail_reason() ) : ?>
 				<?php esc_html_e( 'This auction has ended without reaching its reserve price.', 'bidra-auctions-for-woocommerce' ); ?>

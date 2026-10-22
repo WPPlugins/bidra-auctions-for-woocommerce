@@ -22,6 +22,44 @@ class Products {
 		add_action( 'manage_product_posts_custom_column', array( $this, 'render_column' ), 20, 2 );
 		add_action( 'restrict_manage_posts', array( $this, 'render_filter' ) );
 		add_filter( 'parse_query', array( $this, 'filter_query' ) );
+		add_filter( 'post_row_actions', array( $this, 'add_row_actions' ), 10, 2 );
+	}
+
+	/**
+	 * Add the manual close actions to auctions in the products list table.
+	 *
+	 * @param array    $actions Existing row actions.
+	 * @param \WP_Post $post    Post being listed.
+	 *
+	 * @since 1.0.5
+	 * @return array Row actions.
+	 */
+	public function add_row_actions( $actions, $post ) {
+		if ( 'product' !== $post->post_type || 'trash' === $post->post_status || ! current_user_can( 'edit_product', $post->ID ) ) {
+			return $actions;
+		}
+
+		$auction = bafw_get_auction( $post->ID );
+
+		if ( ! $auction || ( $auction->is_closed() && ! $auction->is_failed() ) ) {
+			return $actions;
+		}
+
+		if ( ! $auction->is_closed() ) {
+			$actions['bafw_end_auction'] = sprintf(
+				'<a href="%1$s">%2$s</a>',
+				esc_url( Actions::get_close_auction_url( $auction, 'end' ) ),
+				esc_html__( 'End auction now', 'bidra-auctions-for-woocommerce' )
+			);
+		}
+
+		$actions['bafw_mark_sold'] = sprintf(
+			'<a href="%1$s">%2$s</a>',
+			esc_url( Actions::get_close_auction_url( $auction, 'sold' ) ),
+			esc_html__( 'Mark as sold', 'bidra-auctions-for-woocommerce' )
+		);
+
+		return $actions;
 	}
 
 	/**
@@ -73,10 +111,10 @@ class Products {
 		}
 
 		if ( $auction->is_closed() ) {
-			$status = $auction->get_winner_id()
+			$status = $auction->is_sold()
 				? __( 'Sold', 'bidra-auctions-for-woocommerce' )
 				: __( 'Did not sell', 'bidra-auctions-for-woocommerce' );
-			$class  = $auction->get_winner_id() ? 'sold' : 'failed';
+			$class  = $auction->is_sold() ? 'sold' : 'failed';
 		} elseif ( $auction->is_scheduled() ) {
 			$status = __( 'Scheduled', 'bidra-auctions-for-woocommerce' );
 			$class  = 'scheduled';

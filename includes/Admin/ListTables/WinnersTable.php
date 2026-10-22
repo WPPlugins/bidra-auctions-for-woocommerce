@@ -129,6 +129,14 @@ class WinnersTable extends \WP_List_Table {
 	 * @return string Column markup.
 	 */
 	public function column_winner( $item ) {
+		if ( $item->is_sold_offline() ) {
+			return esc_html__( 'Sold outside the store', 'bidra-auctions-for-woocommerce' );
+		}
+
+		if ( ! $item->get_winner_id() ) {
+			return esc_html__( 'Guest', 'bidra-auctions-for-woocommerce' );
+		}
+
 		$user = get_userdata( $item->get_winner_id() );
 
 		if ( ! $user ) {

@@ -151,7 +151,7 @@ class ProductType {
 		if ( $auction->is_closed() ) {
 			$terms[] = 'finished';
 
-			if ( $auction->get_winner_id() ) {
+			if ( $auction->is_sold() ) {
 				$terms[] = 'sold';
 			}
 		}

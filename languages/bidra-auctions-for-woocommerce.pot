@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.4\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-19T20:36:18+00:00\n"
+"POT-Creation-Date: 2026-10-22T02:39:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
@@ -40,22 +40,39 @@ msgstr ""
 msgid "https://beautifulplugins.com"
 msgstr ""
 
-#: includes/Admin/Actions.php:42
-#: includes/Admin/Actions.php:121
+#: includes/Admin/Actions.php:44
+#: includes/Admin/Actions.php:123
+#: includes/Admin/Actions.php:225
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/Admin/Actions.php:89
+#: includes/Admin/Actions.php:91
 msgid "Settings saved successfully."
 msgstr ""
 
 #. translators: %s: number of deleted bids.
-#: includes/Admin/Actions.php:168
+#: includes/Admin/Actions.php:170
 #, php-format
 msgid "%s bid deleted."
 msgid_plural "%s bids deleted."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/Admin/Actions.php:237
+msgid "The auction has ended and the highest bidder has won."
+msgstr ""
+
+#: includes/Admin/Actions.php:238
+msgid "The auction has ended without a winner."
+msgstr ""
+
+#: includes/Admin/Actions.php:244
+msgid "The auction has been closed and marked as sold."
+msgstr ""
+
+#: includes/Admin/Actions.php:246
+msgid "This auction has already closed."
+msgstr ""
 
 #: includes/Admin/Admin.php:35
 #: includes/Admin/Admin.php:36
@@ -90,8 +107,8 @@ msgstr ""
 #: includes/Admin/ListTables/BidsTable.php:45
 #: includes/Admin/ListTables/WinnersTable.php:42
 #: includes/Admin/ProductData.php:39
-#: includes/Admin/Products.php:42
-#: includes/Admin/Products.php:47
+#: includes/Admin/Products.php:80
+#: includes/Admin/Products.php:85
 #: includes/ProductType.php:63
 #: templates/loop/auction-badge.php:27
 #: templates/myaccount/auctions.php:61
@@ -137,7 +154,7 @@ msgid "Deleted auction (#%d)"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:188
-#: includes/Admin/ListTables/WinnersTable.php:135
+#: includes/Admin/ListTables/WinnersTable.php:143
 msgid "Deleted user"
 msgstr ""
 
@@ -169,15 +186,24 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:206
+#: includes/Admin/ListTables/WinnersTable.php:133
+msgid "Sold outside the store"
+msgstr ""
+
+#: includes/Admin/ListTables/WinnersTable.php:137
+#: includes/functions.php:111
+msgid "Guest"
+msgstr ""
+
+#: includes/Admin/ListTables/WinnersTable.php:214
 msgid "Paid"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:207
+#: includes/Admin/ListTables/WinnersTable.php:215
 msgid "Awaiting payment"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:218
+#: includes/Admin/ListTables/WinnersTable.php:226
 msgid "No auctions have been won yet."
 msgstr ""
 
@@ -304,53 +330,71 @@ msgstr ""
 msgid "Total bids"
 msgstr ""
 
-#: includes/Admin/ProductData.php:315
+#: includes/Admin/ProductData.php:214
+msgid "Close auction"
+msgstr ""
+
+#: includes/Admin/ProductData.php:217
+#: includes/Admin/Products.php:52
+msgid "End auction now"
+msgstr ""
+
+#: includes/Admin/ProductData.php:221
+#: includes/Admin/Products.php:59
+msgid "Mark as sold"
+msgstr ""
+
+#: includes/Admin/ProductData.php:224
+msgid "End auction now closes bidding immediately and the highest bidder wins if the reserve is met. Mark as sold closes the auction as sold outside the store and takes it out of stock. Unsaved changes on this page are discarded."
+msgstr ""
+
+#: includes/Admin/ProductData.php:348
 msgid "Auction: please set the date and time the auction should end."
 msgstr ""
 
-#: includes/Admin/ProductData.php:319
+#: includes/Admin/ProductData.php:352
 msgid "Auction: the end date must be later than the start date."
 msgstr ""
 
-#: includes/Admin/ProductData.php:323
+#: includes/Admin/ProductData.php:356
 msgid "Auction: the start price cannot be negative."
 msgstr ""
 
-#: includes/Admin/ProductData.php:327
+#: includes/Admin/ProductData.php:360
 msgid "Auction: the reserve price cannot be lower than the start price."
 msgstr ""
 
-#: includes/Admin/ProductData.php:331
+#: includes/Admin/ProductData.php:364
 msgid "Auction: the Buy It Now price cannot be lower than the start price."
 msgstr ""
 
-#: includes/Admin/Products.php:77
+#: includes/Admin/Products.php:115
 #: includes/functions.php:91
 #: templates/loop/auction-badge.php:20
 msgid "Sold"
 msgstr ""
 
-#: includes/Admin/Products.php:78
+#: includes/Admin/Products.php:116
 msgid "Did not sell"
 msgstr ""
 
-#: includes/Admin/Products.php:81
+#: includes/Admin/Products.php:119
 #: includes/functions.php:89
 msgid "Scheduled"
 msgstr ""
 
-#: includes/Admin/Products.php:84
+#: includes/Admin/Products.php:122
 #: includes/functions.php:88
 msgid "Running"
 msgstr ""
 
 #. translators: 1: current bid, 2: number of bids.
-#: includes/Admin/Products.php:98
+#: includes/Admin/Products.php:136
 #, php-format
 msgid "%1$s from %2$s bids"
 msgstr ""
 
-#: includes/Admin/Products.php:126
+#: includes/Admin/Products.php:164
 msgid "Filter by auction status"
 msgstr ""
 
@@ -795,26 +839,26 @@ msgstr ""
 msgid "You have been outbid"
 msgstr ""
 
-#: includes/Frontend/Cart.php:51
+#: includes/Frontend/Cart.php:52
 msgid "This auction is still running. Place a bid to take part."
 msgstr ""
 
-#: includes/Frontend/Cart.php:57
+#: includes/Frontend/Cart.php:58
 msgid "This auction has already been paid for."
 msgstr ""
 
-#: includes/Frontend/Cart.php:63
+#: includes/Frontend/Cart.php:64
 msgid "Only the winning bidder can purchase this auction."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:211
+#: includes/Frontend/Cart.php:264
 #, php-format
 msgid "Auction \"%s\" has been marked as paid."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:216
+#: includes/Frontend/Cart.php:269
 #, php-format
 msgid "Auction \"%s\" has been marked as unpaid."
 msgstr ""
@@ -863,10 +907,6 @@ msgstr ""
 
 #: includes/functions.php:92
 msgid "Failed"
-msgstr ""
-
-#: includes/functions.php:111
-msgid "Guest"
 msgstr ""
 
 #: includes/functions.php:207
@@ -919,29 +959,29 @@ msgstr[1] ""
 msgid "%1$s requires WooCommerce %2$s or newer to be installed and active."
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:811
+#: includes/Products/AuctionProduct.php:848
 msgid "Buy it now"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:813
+#: includes/Products/AuctionProduct.php:850
 msgid "Pay for this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:815
+#: includes/Products/AuctionProduct.php:852
 msgid "View auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:817
+#: includes/Products/AuctionProduct.php:854
 msgid "Bid on this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:851
+#: includes/Products/AuctionProduct.php:888
 #: templates/emails/bafw-auction-finished.php:37
 #: templates/emails/plain/bafw-auction-finished.php:32
 msgid "Winning bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:852
+#: includes/Products/AuctionProduct.php:889
 #: templates/emails/bafw-new-bid.php:35
 #: templates/emails/bafw-outbid.php:34
 #: templates/emails/plain/bafw-new-bid.php:30
@@ -949,7 +989,7 @@ msgstr ""
 msgid "Current bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:854
+#: includes/Products/AuctionProduct.php:891
 msgid "Starting bid:"
 msgstr ""
 
