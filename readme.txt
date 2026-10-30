@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Turn any WooCommerce product into a live auction with bidding, countdown timers,
 
 It is built in the WooCommerce way: auctions are real products, so your themes, payment gateways, shipping rules, taxes and reports all keep working exactly as they do today.
 
-[**🚀 Upgrade to Pro**](https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/) | [**📄 Plugin Documentation**](https://beautifulplugins.com/docs/bidra-auctions-for-woocommerce/) | [**💻 Support**](https://beautifulplugins.com/support/)
+[**🚀 Upgrade to Pro**](https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/) | [**💻 Live Demo Site**](https://demo.beautifulplugins.com/bidra/) | [**📄 Plugin Documentation**](https://beautifulplugins.com/docs/bidra-auctions-for-woocommerce/) | [**🎧 Support**](https://beautifulplugins.com/support/)
 
 ### Everything you need to run an auction
 
@@ -211,6 +211,8 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.0.7 (30 October 2026) =
+* New: Added live demo site link for users to try the plugin before upgrading to Pro.
 
 = 1.0.5 =
 * Fix: Buy It Now purchases made through the WooCommerce Checkout block did not close the auction, so it kept running and could be bought again. Paid orders created in the admin now close the auction too.

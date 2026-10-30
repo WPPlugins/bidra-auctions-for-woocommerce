@@ -1,7 +1,7 @@
 {
   "name": "beautifulplugins/bidra-auctions-for-woocommerce",
   "description": "Bidra Auctions for WooCommerce is a plugin that allows you to create and manage auctions on your WooCommerce store. With this plugin, you can easily set up auction products, manage bids, and provide a seamless auction experience for your customers.",
-  "homepage": "https://beautifulplugins.com/bidra-auctions-for-woocommerce",
+  "homepage": "https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
   "prefer-stable": true,
