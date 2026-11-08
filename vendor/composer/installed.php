@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'beautifulplugins/bidra-auctions-for-woocommerce',
-        'pretty_version' => 'v1.0.7',
-        'version' => '1.0.7.0',
-        'reference' => '91c43fa4e02bac16f40ad295b455b30a64cb2655',
+        'pretty_version' => 'v1.0.8',
+        'version' => '1.0.8.0',
+        'reference' => '783493f006e3259e6a5c79fd1928b4b19690006f',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'beautifulplugins/bidra-auctions-for-woocommerce' => array(
-            'pretty_version' => 'v1.0.7',
-            'version' => '1.0.7.0',
-            'reference' => '91c43fa4e02bac16f40ad295b455b30a64cb2655',
+            'pretty_version' => 'v1.0.8',
+            'version' => '1.0.8.0',
+            'reference' => '783493f006e3259e6a5c79fd1928b4b19690006f',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
