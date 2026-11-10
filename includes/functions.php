@@ -590,3 +590,67 @@ function bafw_get_base_price_decimals() {
 	 */
 	return absint( apply_filters( 'bafw_base_price_decimals', get_option( 'woocommerce_price_num_decimals', 2 ) ) );
 }
+
+/**
+ * Get the user who sells an auction.
+ *
+ * Defaults to the product author. Marketplace integrations can map it to the store owner.
+ *
+ * @param AuctionProduct|int $auction Auction product or ID.
+ *
+ * @since 1.2.0
+ * @return int Seller user ID, or 0 when unknown.
+ */
+function bafw_get_auction_seller_id( $auction ) {
+	$auction_id = is_object( $auction ) ? $auction->get_id() : absint( $auction );
+	$seller_id  = $auction_id ? absint( get_post_field( 'post_author', $auction_id ) ) : 0;
+
+	/**
+	 * Filters the user who sells an auction.
+	 *
+	 * @since 1.2.0
+	 * @param int $seller_id  Seller user ID.
+	 * @param int $auction_id Auction product ID.
+	 */
+	return absint( apply_filters( 'bafw_auction_seller_id', $seller_id, $auction_id ) );
+}
+
+/**
+ * Get the marketplace vendor who sells an auction.
+ *
+ * Returns 0 for auctions sold by the store itself, or when no marketplace plugin is active.
+ *
+ * @param AuctionProduct|int $auction Auction product or ID.
+ *
+ * @since 1.2.0
+ * @return int Vendor user ID, or 0.
+ */
+function bafw_get_auction_vendor_id( $auction ) {
+	$auction_id = is_object( $auction ) ? $auction->get_id() : absint( $auction );
+
+	/**
+	 * Filters the marketplace vendor who sells an auction. Marketplace integrations
+	 * (Dokan, WCFM Marketplace) return the vendor's user ID.
+	 *
+	 * @since 1.2.0
+	 * @param int $vendor_id  Vendor user ID. Default 0.
+	 * @param int $auction_id Auction product ID.
+	 */
+	return absint( apply_filters( 'bafw_auction_vendor_id', 0, $auction_id ) );
+}
+
+/**
+ * Whether a multivendor marketplace plugin with Bidra support is active.
+ *
+ * @since 1.2.0
+ * @return bool True when a marketplace integration is loaded.
+ */
+function bafw_is_marketplace_active() {
+	/**
+	 * Filters whether a multivendor marketplace integration is active.
+	 *
+	 * @since 1.2.0
+	 * @param bool $active Whether a marketplace is active. Default false.
+	 */
+	return (bool) apply_filters( 'bafw_marketplace_active', false );
+}

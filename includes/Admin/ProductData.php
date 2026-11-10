@@ -2,7 +2,7 @@
 
 namespace BidraAuctionsForWooCommerce\Admin;
 
-use BidraAuctionsForWooCommerce\ProductType;
+use BidraAuctionsForWooCommerce\AuctionData;
 use BidraAuctionsForWooCommerce\Products\AuctionProduct;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
@@ -262,109 +262,30 @@ class ProductData {
 			return;
 		}
 
-		$start_date = isset( $_POST['_bafw_start_date'] ) ? self::to_stored_value( sanitize_text_field( wp_unslash( $_POST['_bafw_start_date'] ) ) ) : '';
-		$end_date   = isset( $_POST['_bafw_end_date'] ) ? self::to_stored_value( sanitize_text_field( wp_unslash( $_POST['_bafw_end_date'] ) ) ) : '';
+		$fields = array(
+			'item_condition' => '_bafw_item_condition',
+			'start_price'    => '_bafw_start_price',
+			'bid_increment'  => '_bafw_bid_increment',
+			'reserve_price'  => '_bafw_reserve_price',
+			'buy_now_price'  => '_bafw_buy_now_price',
+			'start_date'     => '_bafw_start_date',
+			'end_date'       => '_bafw_end_date',
+		);
+		$data   = array();
 
-		$start_price   = isset( $_POST['_bafw_start_price'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['_bafw_start_price'] ) ) ) : '';
-		$bid_increment = isset( $_POST['_bafw_bid_increment'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['_bafw_bid_increment'] ) ) ) : '';
-		$reserve_price = isset( $_POST['_bafw_reserve_price'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['_bafw_reserve_price'] ) ) ) : '';
-		$buy_now_price = isset( $_POST['_bafw_buy_now_price'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['_bafw_buy_now_price'] ) ) ) : '';
-		$condition     = isset( $_POST['_bafw_item_condition'] ) ? sanitize_key( wp_unslash( $_POST['_bafw_item_condition'] ) ) : '';
-
-		$errors = self::validate( $start_date, $end_date, $start_price, $reserve_price, $buy_now_price );
-
-		if ( ! empty( $errors ) ) {
-			foreach ( $errors as $error ) {
-				bidra_auctions_for_woocommerce()->flash_notice( $error, 'error' );
-			}
-
-			return;
+		foreach ( $fields as $key => $field ) {
+			$data[ $key ] = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
 		}
 
 		$product->set_auction_type( 'normal' );
-		$product->set_item_condition( $condition );
-		$product->set_start_price( max( 0, (float) $start_price ) );
-		$product->set_bid_increment( max( 0, (float) $bid_increment ) );
-		$product->set_reserve_price( max( 0, (float) $reserve_price ) );
-		$product->set_buy_now_price( max( 0, (float) $buy_now_price ) );
-		// The date field has minute precision, so compare the stored end date the same way.
-		$end_date_changed = substr( $end_date, 0, 16 ) !== substr( $product->get_end_date(), 0, 16 );
 
-		$product->set_start_date( $start_date );
-		$product->set_end_date( $end_date );
-		$product->set_started( ! $start_date || bafw_local_to_timestamp( $start_date ) <= time() );
+		$result = AuctionData::apply( $product, $data );
 
-		// A closed auction is only reopened when its end date is moved into the future;
-		// auctions sold with Buy It Now can still have a future end date.
-		$reopen = ! $product->is_closed() || $end_date_changed;
-
-		// A reopened auction should accept bids again.
-		if ( $reopen && $end_date && bafw_local_to_timestamp( $end_date ) > time() ) {
-			if ( $product->is_closed() ) {
-				$product->set_auction_order_id( 0 );
-				$product->set_sold_offline( false );
-				$product->set_stock_status( 'instock' );
+		if ( is_wp_error( $result ) ) {
+			foreach ( $result->get_error_messages() as $error ) {
+				bidra_auctions_for_woocommerce()->flash_notice( $error, 'error' );
 			}
-
-			// A running auction cannot have been paid for yet.
-			$product->set_paid( false );
-			$product->set_closed( false );
-			$product->set_fail_reason( '' );
-			$product->set_winner_id( 0 );
 		}
-
-		$product->set_manage_stock( false );
-		$product->set_sold_individually( true );
-		$product->sync_price();
-
-		// The visibility terms depend on the values above, so sync once they are stored.
-		add_action(
-			'woocommerce_update_product',
-			function ( $product_id ) use ( $product ) {
-				if ( absint( $product_id ) === $product->get_id() ) {
-					ProductType::sync_visibility( bafw_get_auction( $product_id ) );
-				}
-			},
-			20
-		);
-	}
-
-	/**
-	 * Validate the submitted auction fields.
-	 *
-	 * @param string $start_date    Start date in `Y-m-d H:i:s` format.
-	 * @param string $end_date      End date in `Y-m-d H:i:s` format.
-	 * @param string $start_price   Start price.
-	 * @param string $reserve_price Reserve price.
-	 * @param string $buy_now_price Buy It Now price.
-	 *
-	 * @since 1.0.0
-	 * @return string[] Array of error messages. Empty when everything is valid.
-	 */
-	private static function validate( $start_date, $end_date, $start_price, $reserve_price, $buy_now_price ) {
-		$errors = array();
-
-		if ( ! $end_date ) {
-			$errors[] = __( 'Auction: please set the date and time the auction should end.', 'bidra-auctions-for-woocommerce' );
-		}
-
-		if ( $start_date && $end_date && bafw_local_to_timestamp( $end_date ) <= bafw_local_to_timestamp( $start_date ) ) {
-			$errors[] = __( 'Auction: the end date must be later than the start date.', 'bidra-auctions-for-woocommerce' );
-		}
-
-		if ( '' !== $start_price && (float) $start_price < 0 ) {
-			$errors[] = __( 'Auction: the start price cannot be negative.', 'bidra-auctions-for-woocommerce' );
-		}
-
-		if ( '' !== $reserve_price && (float) $reserve_price > 0 && (float) $reserve_price < (float) $start_price ) {
-			$errors[] = __( 'Auction: the reserve price cannot be lower than the start price.', 'bidra-auctions-for-woocommerce' );
-		}
-
-		if ( '' !== $buy_now_price && (float) $buy_now_price > 0 && (float) $buy_now_price < (float) $start_price ) {
-			$errors[] = __( 'Auction: the Buy It Now price cannot be lower than the start price.', 'bidra-auctions-for-woocommerce' );
-		}
-
-		return $errors;
 	}
 
 	/**
@@ -376,34 +297,6 @@ class ProductData {
 	 * @return string Date in `Y-m-d\TH:i` format, or an empty string.
 	 */
 	private static function to_input_value( $date ) {
-		if ( empty( $date ) ) {
-			return '';
-		}
-
-		return str_replace( ' ', 'T', substr( $date, 0, 16 ) );
-	}
-
-	/**
-	 * Convert a `datetime-local` value into the stored format.
-	 *
-	 * @param string $value Date in `Y-m-d\TH:i` format.
-	 *
-	 * @since 1.0.0
-	 * @return string Date in `Y-m-d H:i:s` format, or an empty string.
-	 */
-	private static function to_stored_value( $value ) {
-		$value = trim( $value );
-
-		if ( empty( $value ) ) {
-			return '';
-		}
-
-		$value = str_replace( 'T', ' ', $value );
-
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/', $value ) ) {
-			return '';
-		}
-
-		return substr( $value, 0, 16 ) . ':00';
+		return AuctionData::to_input_date( $date );
 	}
 }

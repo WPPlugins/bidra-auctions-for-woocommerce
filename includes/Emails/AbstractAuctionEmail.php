@@ -71,6 +71,57 @@ abstract class AbstractAuctionEmail extends \WC_Email {
 			),
 			$this->form_fields
 		);
+
+		// On marketplaces, the vendor who sells the auction can get a copy of the admin email.
+		if ( bafw_is_marketplace_active() ) {
+			$this->form_fields = array_merge(
+				array_slice( $this->form_fields, 0, 2, true ),
+				array(
+					'notify_vendor' => array(
+						'title'       => __( 'Notify the vendor', 'bidra-auctions-for-woocommerce' ),
+						'type'        => 'checkbox',
+						'label'       => __( 'Also send this email to the marketplace vendor who sells the auction', 'bidra-auctions-for-woocommerce' ),
+						'default'     => 'yes',
+						'desc_tip'    => false,
+						'description' => '',
+					),
+				),
+				array_slice( $this->form_fields, 2, null, true )
+			);
+		}
+	}
+
+	/**
+	 * Get the recipients of this email for an auction.
+	 *
+	 * Admin emails also go to the marketplace vendor who sells the auction, unless the
+	 * "Notify the vendor" setting is turned off.
+	 *
+	 * @since 1.2.0
+	 * @return string Comma-separated recipients.
+	 */
+	protected function get_auction_recipients() {
+		$recipients = array_filter( array_map( 'trim', explode( ',', (string) $this->get_recipient() ) ) );
+
+		if ( ! $this->customer_email && $this->auction && 'no' !== $this->get_option( 'notify_vendor', 'yes' ) ) {
+			$vendor_email = $this->get_user_email( bafw_get_auction_vendor_id( $this->auction ) );
+
+			if ( $vendor_email && ! in_array( $vendor_email, $recipients, true ) ) {
+				$recipients[] = $vendor_email;
+			}
+		}
+
+		/**
+		 * Filters the recipients of an auction email.
+		 *
+		 * @since 1.2.0
+		 * @param string[]            $recipients Email addresses.
+		 * @param AbstractAuctionEmail $email     Email object.
+		 * @param AuctionProduct      $auction    Auction the email is about.
+		 */
+		$recipients = (array) apply_filters( 'bafw_auction_email_recipient', $recipients, $this, $this->auction );
+
+		return implode( ', ', array_unique( array_filter( $recipients ) ) );
 	}
 
 	/**
@@ -127,6 +178,9 @@ abstract class AbstractAuctionEmail extends \WC_Email {
 
 		$this->auction = bafw_get_auction( $auction );
 
+		// WooCommerce passes the email object to `woocommerce_email_recipient_{id}` filters.
+		$this->object = $this->auction;
+
 		if ( $this->auction ) {
 			$this->placeholders['{auction_title}'] = $this->auction->get_name();
 			$this->placeholders['{auction_price}'] = bafw_price_text( $this->auction->get_current_bid(), array( 'convert' => false ) );
@@ -136,8 +190,10 @@ abstract class AbstractAuctionEmail extends \WC_Email {
 				$this->recipient = $recipient;
 			}
 
-			if ( $this->is_enabled() && $this->get_recipient() ) {
-				$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
+			$recipients = $this->get_auction_recipients();
+
+			if ( $this->is_enabled() && $recipients ) {
+				$this->send( $recipients, $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
 			}
 		}
 

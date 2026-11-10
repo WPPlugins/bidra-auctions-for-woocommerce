@@ -376,7 +376,7 @@ class Bidding {
 		 */
 		$can_bid_on_own = (bool) apply_filters( 'bafw_can_bid_on_own_auction', false, $auction, $user_id );
 
-		if ( ! $can_bid_on_own && absint( get_post_field( 'post_author', $auction->get_id() ) ) === $user_id ) {
+		if ( ! $can_bid_on_own && bafw_get_auction_seller_id( $auction ) === $user_id ) {
 			return new \WP_Error(
 				'bafw_own_auction',
 				__( 'You cannot bid on your own auction.', 'bidra-auctions-for-woocommerce' )

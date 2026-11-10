@@ -24,6 +24,25 @@ class ProductType {
 		add_filter( 'product_type_selector', array( $this, 'add_product_type' ) );
 		add_filter( 'woocommerce_product_class', array( $this, 'product_class' ), 10, 2 );
 		add_filter( 'woocommerce_product_query_tax_query', array( $this, 'filter_tax_query' ) );
+
+		self::register_class_alias();
+	}
+
+	/**
+	 * Make `WC_Product_Auction` resolve to the auction product class.
+	 *
+	 * The WooCommerce REST API (and REST-based editors such as Dokan's vendor product editor)
+	 * turn a `type` into a class name with `WC_Product_Factory::get_classname_from_product_type()`,
+	 * which ignores the `woocommerce_product_class` filter and falls back to a simple product
+	 * when `WC_Product_Auction` does not exist. Skipped when another plugin already defines it.
+	 *
+	 * @since 1.2.0
+	 * @return void
+	 */
+	public static function register_class_alias() {
+		if ( ! class_exists( 'WC_Product_Auction', false ) ) {
+			class_alias( AuctionProduct::class, 'WC_Product_Auction' );
+		}
 	}
 
 	/**

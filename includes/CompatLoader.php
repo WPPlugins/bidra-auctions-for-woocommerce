@@ -49,6 +49,22 @@ class CompatLoader {
 					return function_exists( 'wmc_get_price' ) && ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) || defined( 'WOOMULTI_CURRENCY_VERSION' ) );
 				},
 			),
+			// Dokan (Lite `dokan-lite`, optionally with Pro `dokan-pro`).
+			'dokan'              => array(
+				'file'      => BAFW_PATH . 'includes/compat/dokan/Dokan.php',
+				'class'     => Compat\Dokan::class,
+				'is_active' => static function () {
+					return function_exists( 'dokan' ) && class_exists( 'WeDevs_Dokan' );
+				},
+			),
+			// WCFM Marketplace (`wc-multivendor-marketplace`, with the `wc-frontend-manager` core).
+			'wcfm-marketplace'   => array(
+				'file'      => BAFW_PATH . 'includes/compat/wcfm-marketplace/WcfmMarketplace.php',
+				'class'     => Compat\WcfmMarketplace::class,
+				'is_active' => static function () {
+					return class_exists( 'WCFMmp' ) && function_exists( 'wcfm_is_vendor' );
+				},
+			),
 		);
 
 		/**

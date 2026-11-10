@@ -134,7 +134,7 @@ class Cart {
 		foreach ( $order->get_items() as $item ) {
 			$auction = bafw_get_auction( $item->get_product_id() );
 
-			if ( ! $auction ) {
+			if ( ! $auction || ! self::is_auction_source( $order, $auction ) ) {
 				continue;
 			}
 
@@ -231,7 +231,7 @@ class Cart {
 		foreach ( $order->get_items() as $item ) {
 			$auction = bafw_get_auction( $item->get_product_id() );
 
-			if ( ! $auction ) {
+			if ( ! $auction || ! self::is_auction_source( $order, $auction ) ) {
 				continue;
 			}
 
@@ -281,5 +281,30 @@ class Cart {
 			 */
 			do_action( 'bafw_auction_paid_state_changed', $auction, $paid, $order_id );
 		}
+	}
+
+	/**
+	 * Whether an order is the one that settles an auction.
+	 *
+	 * Marketplaces such as Dokan split a checkout into a parent order and one sub-order per
+	 * vendor, and both contain the auction. Only one of them may link, pay or close it,
+	 * otherwise the auction gets duplicate notes and the wrong order ID.
+	 *
+	 * @param \WC_Order                                            $order   Order being processed.
+	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction in the order.
+	 *
+	 * @since 1.2.0
+	 * @return bool True when the order should settle the auction.
+	 */
+	public static function is_auction_source( $order, $auction ) {
+		/**
+		 * Filters whether an order settles (links, pays and closes) an auction it contains.
+		 *
+		 * @since 1.2.0
+		 * @param bool                                                 $is_source Whether the order settles the auction. Default true.
+		 * @param \WC_Order                                            $order     Order being processed.
+		 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction   Auction in the order.
+		 */
+		return (bool) apply_filters( 'bafw_order_is_auction_source', true, $order, $auction );
 	}
 }

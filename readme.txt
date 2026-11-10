@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -200,6 +200,10 @@ Automatic (proxy) bidding, sealed-bid auctions, anti-sniping auto-extend, automa
 
 Yes. CURCY – Multi Currency for WooCommerce is supported out of the box: shoppers see auction prices and bid in their chosen currency, while every bid is stored in your store's base currency so all bidders compete fairly. Other switchers can integrate through the `bafw_display_amount` and `bafw_input_amount` filters.
 
+= Does it work with Dokan or WCFM Marketplace? =
+
+Yes. Auctions owned by a vendor work end to end: bids, emails to the vendor, checkout and the vendor's commission. In the free plugin the store admin creates the auction and assigns it to the vendor; vendors cannot change its auction settings from their dashboard. With Bidra Auctions Pro, vendors can create and manage their own auctions from their Dokan or WCFM dashboard.
+
 = Will my data be deleted if I remove the plugin? =
 
 Only if you ask for it. Enable **Remove data on uninstall** in the settings before deleting the plugin, and the bid history, settings and auction meta are removed. Otherwise everything is left untouched.
@@ -215,6 +219,16 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.2.0 =
+* New: Dokan compatibility. Vendors get the "New bid", "Auction finished" and "Auction failed" emails for their own auctions (new "Notify the vendor" setting on each email). When one checkout holds products from several vendors, the customer's order settles the auction and Dokan's vendor sub-orders are left alone, so the auction gets one order and one set of notes.
+* New: WCFM Marketplace compatibility. Vendors get the same auction emails for their auctions.
+* New: A vendor editing an auction in the Dokan or WCFM vendor dashboard can no longer turn it into a simple product or overwrite its price; the auction settings stay managed by the store admin (vendors can create and manage auctions with Bidra Auctions Pro).
+* Fix: Auctions created through the WooCommerce REST API (`type: auction`) were saved as simple products.
+* Tweak: The "you cannot bid on your own auction" rule now uses the auction's seller, so marketplaces can map it to the store owner.
+* Dev: New `AuctionData` class — the single validate-and-save path for auction settings, used by the admin Auction tab and by vendor dashboards (`bafw_auction_data_applied` action, `bafw_validate_auction_data` filter).
+* Dev: `bafw_get_auction_seller_id()`, `bafw_get_auction_vendor_id()` and `bafw_is_marketplace_active()` helpers; `bafw_auction_seller_id`, `bafw_auction_vendor_id`, `bafw_marketplace_active`, `bafw_auction_email_recipient`, `bafw_order_is_auction_source`, `bafw_dokan_vendor_auctions_enabled` and `bafw_wcfm_vendor_auctions_enabled` filters. Auction emails now pass the auction to `woocommerce_email_recipient_{id}`.
+* Dev: Marketplace integrations live in `includes/compat/dokan/` and `includes/compat/wcfm-marketplace/` and only load when that plugin is active.
+
 = 1.1.0 =
 * Fix: Currency symbols showed as HTML codes (for example `&#2547;&nbsp;` or `&euro;`) in the "Enter … or more" hint after the live bid update, in plain-text emails, in email subjects that use `{auction_price}` and in bid messages.
 * Fix: Auction prices now always follow the WooCommerce currency settings: symbol, symbol position, separators and decimals. The bid field shows the currency symbol and its step matches the store's decimals.
