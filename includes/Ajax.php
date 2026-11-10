@@ -124,8 +124,10 @@ class Ajax {
 			$auctions[ $auction_id ] = array(
 				'price_html'        => $auction->get_price_html(),
 				'bid_count'         => $auction->get_bid_count(),
-				'minimum_bid'       => $auction->get_minimum_bid(),
-				'minimum_bid_html'  => wp_strip_all_tags( wc_price( $auction->get_minimum_bid() ) ),
+				// The bid field shows the minimum in the visitor's currency.
+				'minimum_bid'       => (float) wc_format_decimal( bafw_display_amount( $auction->get_minimum_bid(), $auction ), wc_get_price_decimals() ),
+				// Plain text (no markup or entities): the front end writes it with textContent.
+				'minimum_bid_html'  => bafw_price_text( $auction->get_minimum_bid(), array( 'auction' => $auction ) ),
 				'seconds_remaining' => $auction->get_seconds_remaining(),
 				'seconds_to_start'  => $auction->get_seconds_to_start(),
 				'is_closed'         => $auction->is_closed(),

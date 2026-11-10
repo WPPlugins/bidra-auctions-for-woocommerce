@@ -43,7 +43,9 @@ class Bidding {
 		}
 
 		$auction_id = absint( wp_unslash( $_POST['bafw_place_bid'] ) );
-		$amount     = isset( $_POST['bafw_bid_value'] ) ? wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['bafw_bid_value'] ) ) ) : '';
+
+		// The bidder types in the currency they see; bids are stored in the base currency.
+		$amount = bafw_get_posted_bid_amount( bafw_get_auction( $auction_id ) );
 
 		$result = self::place_bid( $auction_id, $amount );
 
@@ -59,7 +61,7 @@ class Bidding {
 			sprintf(
 				/* translators: %s: the bid amount. */
 				__( 'Your bid of %s has been placed. Good luck!', 'bidra-auctions-for-woocommerce' ),
-				wp_strip_all_tags( wc_price( $auction ? $auction->get_current_bid() : $amount ) )
+				bafw_price_text( $auction ? $auction->get_current_bid() : $amount )
 			),
 			'success'
 		);
@@ -337,7 +339,7 @@ class Bidding {
 				sprintf(
 					/* translators: %s: the maximum allowed bid. */
 					__( 'A single bid cannot be higher than %s.', 'bidra-auctions-for-woocommerce' ),
-					wp_strip_all_tags( wc_price( $maximum ) )
+					bafw_price_text( $maximum )
 				)
 			);
 		}
@@ -350,7 +352,7 @@ class Bidding {
 				sprintf(
 					/* translators: %s: the minimum acceptable bid. */
 					__( 'Your bid is too low. The minimum bid for this auction is %s.', 'bidra-auctions-for-woocommerce' ),
-					wp_strip_all_tags( wc_price( $minimum ) )
+					bafw_price_text( $minimum )
 				)
 			);
 		}

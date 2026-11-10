@@ -129,7 +129,7 @@ abstract class AbstractAuctionEmail extends \WC_Email {
 
 		if ( $this->auction ) {
 			$this->placeholders['{auction_title}'] = $this->auction->get_name();
-			$this->placeholders['{auction_price}'] = wp_strip_all_tags( wc_price( $this->auction->get_current_bid() ) );
+			$this->placeholders['{auction_price}'] = bafw_price_text( $this->auction->get_current_bid(), array( 'convert' => false ) );
 			$this->placeholders['{site_title}']    = $this->get_blogname();
 
 			if ( $recipient ) {

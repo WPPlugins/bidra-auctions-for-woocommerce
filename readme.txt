@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, bid
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,10 @@ No. Self bidding inflates the price artificially and is blocked by default. Deve
 
 Automatic (proxy) bidding, sealed-bid auctions, anti-sniping auto-extend, automatic relisting and payment deadlines are part of the Pro add-on. The free plugin covers standard ascending auctions end to end.
 
+= Does it work with currency switchers? =
+
+Yes. CURCY – Multi Currency for WooCommerce is supported out of the box: shoppers see auction prices and bid in their chosen currency, while every bid is stored in your store's base currency so all bidders compete fairly. Other switchers can integrate through the `bafw_display_amount` and `bafw_input_amount` filters.
+
 = Will my data be deleted if I remove the plugin? =
 
 Only if you ask for it. Enable **Remove data on uninstall** in the settings before deleting the plugin, and the bid history, settings and auction meta are removed. Otherwise everything is left untouched.
@@ -211,6 +215,15 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.1.0 =
+* Fix: Currency symbols showed as HTML codes (for example `&#2547;&nbsp;` or `&euro;`) in the "Enter … or more" hint after the live bid update, in plain-text emails, in email subjects that use `{auction_price}` and in bid messages.
+* Fix: Auction prices now always follow the WooCommerce currency settings: symbol, symbol position, separators and decimals. The bid field shows the currency symbol and its step matches the store's decimals.
+* Fix: Price labels in the Auction tab no longer show a stray space after some currency symbols, e.g. "Start price (৳ )".
+* New: Compatibility with CURCY – Multi Currency for WooCommerce (free and premium). Auction prices, the bid form, bid history and Buy It Now are shown in the visitor's currency; bids are converted back and stored in the store's base currency, so everyone bids on the same ledger. Emails and admin screens use the base currency.
+* Dev: `bafw_price()`, `bafw_price_text()`, `bafw_display_amount()`, `bafw_input_amount()`, `bafw_get_posted_bid_amount()`, `bafw_get_base_currency()`, `bafw_get_base_price_args()` and `bafw_get_currency_symbol()` helpers, and the `bafw_display_amount`, `bafw_input_amount`, `bafw_price_args`, `bafw_base_currency`, `bafw_base_price_args` and `bafw_curcy_convert_amount` filters.
+* Dev: Third-party integrations now live in `includes/compat/<plugin-slug>/` and load only when that plugin is active. Register your own with the `bafw_compat_integrations` filter; `bafw_compat_loaded` fires after each one boots.
+* Dev: Updated templates: the bid form, bid history, My Account auctions, recent bids, Buy It Now box and all emails (`@version 1.1.0`).
+
 = 1.0.7 (30 October 2026) =
 * New: Added live demo site link for users to try the plugin before upgrading to Pro.
 

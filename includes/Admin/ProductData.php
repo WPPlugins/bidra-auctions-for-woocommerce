@@ -81,7 +81,7 @@ class ProductData {
 						'id'                => '_bafw_start_price',
 						'value'             => $auction ? wc_format_localized_price( $auction->get_start_price() ) : '',
 						'class'             => 'wc_input_price short',
-						'label'             => __( 'Start price', 'bidra-auctions-for-woocommerce' ) . ' (' . get_woocommerce_currency_symbol() . ')',
+						'label'             => __( 'Start price', 'bidra-auctions-for-woocommerce' ) . ' (' . bafw_get_currency_symbol( bafw_get_base_currency() ) . ')',
 						'data_type'         => 'price',
 						'desc_tip'          => true,
 						'description'       => __( 'The lowest amount the first bid may be.', 'bidra-auctions-for-woocommerce' ),
@@ -97,7 +97,7 @@ class ProductData {
 						'id'                => '_bafw_bid_increment',
 						'value'             => $auction ? wc_format_localized_price( $auction->get_bid_increment() ) : '',
 						'class'             => 'wc_input_price short',
-						'label'             => __( 'Bid increment', 'bidra-auctions-for-woocommerce' ) . ' (' . get_woocommerce_currency_symbol() . ')',
+						'label'             => __( 'Bid increment', 'bidra-auctions-for-woocommerce' ) . ' (' . bafw_get_currency_symbol( bafw_get_base_currency() ) . ')',
 						'data_type'         => 'price',
 						'desc_tip'          => true,
 						'description'       => __( 'The minimum amount each new bid must add to the current bid. Defaults to 1 when empty.', 'bidra-auctions-for-woocommerce' ),
@@ -113,7 +113,7 @@ class ProductData {
 						'id'                => '_bafw_reserve_price',
 						'value'             => $auction && $auction->has_reserve() ? wc_format_localized_price( $auction->get_reserve_price() ) : '',
 						'class'             => 'wc_input_price short',
-						'label'             => __( 'Reserve price', 'bidra-auctions-for-woocommerce' ) . ' (' . get_woocommerce_currency_symbol() . ')',
+						'label'             => __( 'Reserve price', 'bidra-auctions-for-woocommerce' ) . ' (' . bafw_get_currency_symbol( bafw_get_base_currency() ) . ')',
 						'data_type'         => 'price',
 						'desc_tip'          => true,
 						'description'       => __( 'The lowest price you are willing to accept. Bidders are told whether the reserve has been met, but never the amount. An auction that ends below its reserve does not sell. Leave empty for no reserve.', 'bidra-auctions-for-woocommerce' ),
@@ -129,7 +129,7 @@ class ProductData {
 						'id'                => '_bafw_buy_now_price',
 						'value'             => $auction && $auction->has_buy_now() ? wc_format_localized_price( $auction->get_buy_now_price() ) : '',
 						'class'             => 'wc_input_price short',
-						'label'             => __( 'Buy It Now price', 'bidra-auctions-for-woocommerce' ) . ' (' . get_woocommerce_currency_symbol() . ')',
+						'label'             => __( 'Buy It Now price', 'bidra-auctions-for-woocommerce' ) . ' (' . bafw_get_currency_symbol( bafw_get_base_currency() ) . ')',
 						'data_type'         => 'price',
 						'desc_tip'          => true,
 						'description'       => __( 'Let buyers skip the auction and purchase immediately at this price. Leave empty to disable Buy It Now.', 'bidra-auctions-for-woocommerce' ),
@@ -185,7 +185,7 @@ class ProductData {
 					<p class="form-field">
 						<label><?php esc_html_e( 'Current bid', 'bidra-auctions-for-woocommerce' ); ?></label>
 						<span class="bafw-auction-summary__value">
-							<?php echo wp_kses_post( wc_price( $auction->get_current_bid() ) ); ?>
+							<?php echo wp_kses_post( bafw_price( $auction->get_current_bid(), array( 'convert' => false ) ) ); ?>
 							<?php if ( $auction->get_current_bidder() ) : ?>
 								<?php
 								printf(

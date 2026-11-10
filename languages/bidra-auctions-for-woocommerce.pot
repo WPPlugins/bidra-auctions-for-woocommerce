@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.0.8\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T05:16:46+00:00\n"
+"POT-Creation-Date: 2026-11-10T10:58:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
@@ -665,7 +665,7 @@ msgid "You must be logged in to use the watchlist."
 msgstr ""
 
 #: includes/Ajax.php:54
-#: includes/Bidding.php:293
+#: includes/Bidding.php:295
 msgid "This item is not an auction."
 msgstr ""
 
@@ -696,56 +696,56 @@ msgid "The bid could not be verified. Please reload the page and try again."
 msgstr ""
 
 #. translators: %s: the bid amount.
-#: includes/Bidding.php:61
+#: includes/Bidding.php:63
 #, php-format
 msgid "Your bid of %s has been placed. Good luck!"
 msgstr ""
 
-#: includes/Bidding.php:97
+#: includes/Bidding.php:99
 msgid "Another bid is being processed for this auction. Please try again in a moment."
 msgstr ""
 
-#: includes/Bidding.php:141
+#: includes/Bidding.php:143
 msgid "Your bid could not be saved. Please try again."
 msgstr ""
 
-#: includes/Bidding.php:300
+#: includes/Bidding.php:302
 msgid "You must be logged in to place a bid."
 msgstr ""
 
-#: includes/Bidding.php:307
+#: includes/Bidding.php:309
 msgid "This auction has not started yet."
 msgstr ""
 
-#: includes/Bidding.php:314
+#: includes/Bidding.php:316
 msgid "This auction has already finished."
 msgstr ""
 
-#: includes/Bidding.php:321
+#: includes/Bidding.php:323
 msgid "This auction is out of stock and no longer accepts bids."
 msgstr ""
 
-#: includes/Bidding.php:328
+#: includes/Bidding.php:330
 msgid "Please enter a bid greater than zero."
 msgstr ""
 
 #. translators: %s: the maximum allowed bid.
-#: includes/Bidding.php:339
+#: includes/Bidding.php:341
 #, php-format
 msgid "A single bid cannot be higher than %s."
 msgstr ""
 
 #. translators: %s: the minimum acceptable bid.
-#: includes/Bidding.php:352
+#: includes/Bidding.php:354
 #, php-format
 msgid "Your bid is too low. The minimum bid for this auction is %s."
 msgstr ""
 
-#: includes/Bidding.php:361
+#: includes/Bidding.php:363
 msgid "You are already the highest bidder on this auction."
 msgstr ""
 
-#: includes/Bidding.php:380
+#: includes/Bidding.php:382
 msgid "You cannot bid on your own auction."
 msgstr ""
 
@@ -1211,59 +1211,59 @@ msgstr ""
 msgid "You won this auction with a bid of"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:29
+#: templates/single-product/auction-bid-form.php:38
 msgid "bids placed"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:47
+#: templates/single-product/auction-bid-form.php:56
 msgid "Congratulations, you won this auction!"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:49
+#: templates/single-product/auction-bid-form.php:58
 msgid "This auction has ended and the item has been sold."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:51
+#: templates/single-product/auction-bid-form.php:60
 msgid "This auction has ended without reaching its reserve price."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:53
+#: templates/single-product/auction-bid-form.php:62
 msgid "This auction has ended without any bids."
 msgstr ""
 
 #. translators: %s: the date bidding opens.
-#: templates/single-product/auction-bid-form.php:63
+#: templates/single-product/auction-bid-form.php:72
 #, php-format
 msgid "Bidding on this auction opens on %s."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:72
+#: templates/single-product/auction-bid-form.php:81
 msgid "This auction is no longer available."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:79
+#: templates/single-product/auction-bid-form.php:88
 msgid "Log in"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:81
+#: templates/single-product/auction-bid-form.php:90
 msgid "You need an account to place a bid on this auction."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:88
+#: templates/single-product/auction-bid-form.php:97
 msgid "You are currently the highest bidder."
 msgstr ""
 
 #. translators: %s: the minimum acceptable bid.
-#: templates/single-product/auction-bid-form.php:97
+#: templates/single-product/auction-bid-form.php:106
 #, php-format
 msgid "Enter %s or more"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:105
+#: templates/single-product/auction-bid-form.php:114
 msgid "Your bid"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:119
+#: templates/single-product/auction-bid-form.php:137
 msgid "Place bid"
 msgstr ""
 

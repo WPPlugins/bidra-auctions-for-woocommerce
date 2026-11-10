@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Bid amount.
@@ -25,14 +25,14 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 	printf(
 		/* translators: 1: bid amount, 2: auction name. */
 		esc_html__( 'A new bid of %1$s has been placed on %2$s.', 'bidra-auctions-for-woocommerce' ),
-		wp_kses_post( wc_price( $amount ) ),
+		wp_kses_post( bafw_price( $amount, array( 'convert' => false ) ) ),
 		'<strong>' . esc_html( $auction->get_name() ) . '</strong>'
 	);
 	?>
 </p>
 
 <ul>
-	<li><?php esc_html_e( 'Current bid:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( wc_price( $auction->get_current_bid() ) ); ?></li>
+	<li><?php esc_html_e( 'Current bid:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( bafw_price( $auction->get_current_bid(), array( 'convert' => false ) ) ); ?></li>
 	<li><?php esc_html_e( 'Total bids:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo esc_html( number_format_i18n( $auction->get_bid_count() ) ); ?></li>
 	<?php if ( $auction->has_reserve() ) : ?>
 		<li>

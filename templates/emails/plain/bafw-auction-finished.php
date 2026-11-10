@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Winning bid.
@@ -29,7 +29,7 @@ printf(
 
 echo "\n\n";
 
-echo esc_html__( 'Winning bid:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( wp_strip_all_tags( wc_price( $amount ) ) ) . "\n";
+echo esc_html__( 'Winning bid:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( bafw_price_text( $amount, array( 'convert' => false ) ) ) . "\n";
 echo esc_html__( 'Winner:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( $bafw_winner ? $bafw_winner->display_name . ' (' . $bafw_winner->user_email . ')' : __( 'Unknown', 'bidra-auctions-for-woocommerce' ) ) . "\n";
 echo esc_html__( 'Total bids:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( number_format_i18n( $auction->get_bid_count() ) ) . "\n\n";
 

@@ -344,3 +344,249 @@ function bafw_get_template_html( $template_name, $args = array() ) {
 
 	return ob_get_clean();
 }
+
+/**
+ * Format an amount as price HTML in the store currency.
+ *
+ * Use this instead of calling `wc_price()` directly, so every auction amount follows the
+ * WooCommerce currency settings (symbol, symbol position, separators and decimals) and
+ * can be adjusted in one place.
+ *
+ * Amounts are stored in the store's base currency. By default the amount is passed through
+ * `bafw_display_amount()` so a currency switcher can show it in the visitor's currency.
+ * Pass `'convert' => false` where the base currency must be shown: emails (they are not
+ * read in the visitor's session) and admin screens.
+ *
+ * @param float $amount Amount to format, in the base currency.
+ * @param array $args   Optional. Arguments passed to `wc_price()`, plus `convert` (bool, whether to
+ *                      convert to the display currency, default true) and `auction` (the auction
+ *                      the amount belongs to, passed to the filters).
+ *
+ * @since 1.1.0
+ * @return string Price HTML.
+ */
+function bafw_price( $amount, $args = array() ) {
+	$args    = (array) $args;
+	$convert = ! isset( $args['convert'] ) || $args['convert'];
+	$auction = isset( $args['auction'] ) ? $args['auction'] : null;
+
+	unset( $args['convert'], $args['auction'] );
+
+	if ( $convert ) {
+		$amount = bafw_display_amount( $amount, $auction );
+	} else {
+		// A currency switcher may have changed the symbol, decimals or format for this
+		// request; an unconverted amount must keep the base currency's format.
+		$args = array_merge( bafw_get_base_price_args(), $args );
+	}
+
+	/**
+	 * Filters the arguments used to format an auction amount.
+	 *
+	 * @since 1.1.0
+	 * @param array $args    Arguments passed to `wc_price()`.
+	 * @param float $amount  Amount being formatted (already converted when `$convert` is true).
+	 * @param bool  $convert Whether the amount was converted to the display currency.
+	 */
+	$args = apply_filters( 'bafw_price_args', $args, $amount, $convert );
+
+	return wc_price( (float) $amount, $args );
+}
+
+/**
+ * Get the store's base currency code.
+ *
+ * This is the currency every bid, price and report is stored in, regardless of the
+ * currency a visitor has switched to.
+ *
+ * @since 1.1.0
+ * @return string Currency code, e.g. `USD`.
+ */
+function bafw_get_base_currency() {
+	/**
+	 * Filters the base currency auction amounts are stored in.
+	 *
+	 * @since 1.1.0
+	 * @param string $currency Currency code.
+	 */
+	return (string) apply_filters( 'bafw_base_currency', get_option( 'woocommerce_currency', 'USD' ) );
+}
+
+/**
+ * Get `wc_price()` arguments for the base currency, read from the raw store settings.
+ *
+ * Currency switchers filter `woocommerce_currency`, `wc_get_price_decimals` and
+ * `woocommerce_price_format` for the visitor's currency. These arguments ignore those
+ * filters so base-currency amounts always show with the store's own settings.
+ *
+ * @since 1.1.0
+ * @return array `wc_price()` arguments.
+ */
+function bafw_get_base_price_args() {
+	$formats = array(
+		'left'        => '%1$s%2$s',
+		'right'       => '%2$s%1$s',
+		'left_space'  => '%1$s&nbsp;%2$s',
+		'right_space' => '%2$s&nbsp;%1$s',
+	);
+	$pos     = get_option( 'woocommerce_currency_pos', 'left' );
+
+	$args = array(
+		'currency'           => bafw_get_base_currency(),
+		'decimals'           => bafw_get_base_price_decimals(),
+		'decimal_separator'  => stripslashes( (string) get_option( 'woocommerce_price_decimal_sep', '.' ) ),
+		'thousand_separator' => stripslashes( (string) get_option( 'woocommerce_price_thousand_sep', ',' ) ),
+		'price_format'       => isset( $formats[ $pos ] ) ? $formats[ $pos ] : $formats['left'],
+	);
+
+	/**
+	 * Filters the `wc_price()` arguments used for base-currency amounts.
+	 *
+	 * @since 1.1.0
+	 * @param array $args `wc_price()` arguments.
+	 */
+	return (array) apply_filters( 'bafw_base_price_args', $args );
+}
+
+/**
+ * Convert a base-currency amount to the currency shown to the current visitor.
+ *
+ * Without a currency switcher this returns the amount unchanged.
+ *
+ * @param float               $amount  Amount in the base currency.
+ * @param AuctionProduct|null $auction Optional. Auction the amount belongs to.
+ *
+ * @since 1.1.0
+ * @return float Amount in the display currency.
+ */
+function bafw_display_amount( $amount, $auction = null ) {
+	/**
+	 * Filters an auction amount for display, converting it from the base currency to the
+	 * visitor's currency. Currency switcher integrations hook in here.
+	 *
+	 * @since 1.1.0
+	 * @param float               $amount  Amount in the base currency.
+	 * @param AuctionProduct|null $auction Auction the amount belongs to, when known.
+	 */
+	return (float) apply_filters( 'bafw_display_amount', (float) $amount, $auction );
+}
+
+/**
+ * Convert an amount entered by the visitor back to the base currency.
+ *
+ * Without a currency switcher this returns the amount unchanged.
+ *
+ * @param float               $amount  Amount in the visitor's currency.
+ * @param AuctionProduct|null $auction Optional. Auction the amount belongs to.
+ *
+ * @since 1.1.0
+ * @return float Amount in the base currency.
+ */
+function bafw_input_amount( $amount, $auction = null ) {
+	/**
+	 * Filters an amount entered by a bidder, converting it from the visitor's currency to the
+	 * base currency. Currency switcher integrations hook in here.
+	 *
+	 * @since 1.1.0
+	 * @param float               $amount  Amount in the visitor's currency.
+	 * @param AuctionProduct|null $auction Auction the amount belongs to, when known.
+	 */
+	return (float) apply_filters( 'bafw_input_amount', (float) $amount, $auction );
+}
+
+/**
+ * Read a bid amount from the current request and convert it to the base currency.
+ *
+ * When a currency switcher is active, the bidder types an amount in their own currency.
+ * The amount is converted back to the base currency. If the bidder entered at least the
+ * minimum bid as it was shown to them, the bid is accepted at the true minimum, so
+ * conversion rounding can never reject a bid that matches the displayed minimum.
+ *
+ * @param AuctionProduct|null $auction Auction being bid on.
+ * @param string              $key     Optional. Request field. Default `bafw_bid_value`.
+ *
+ * @since 1.1.0
+ * @return string Bid amount in the base currency as a decimal string, or '' when missing.
+ */
+function bafw_get_posted_bid_amount( $auction, $key = 'bafw_bid_value' ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the bid handlers.
+	if ( ! isset( $_POST[ $key ] ) || '' === $_POST[ $key ] ) {
+		return '';
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by the bid handlers.
+	$entered = (float) wc_format_decimal( sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+	$amount  = bafw_input_amount( $entered, $auction );
+
+	if ( $auction && abs( $amount - $entered ) > 0.000001 ) {
+		$minimum         = (float) $auction->get_minimum_bid();
+		$shown_minimum   = round( bafw_display_amount( $minimum, $auction ), wc_get_price_decimals() );
+		$entered_rounded = round( $entered, wc_get_price_decimals() );
+
+		if ( $amount < $minimum && $entered_rounded >= $shown_minimum ) {
+			$amount = $minimum;
+		}
+	}
+
+	// Round to the base currency's decimals: the converted amount is what gets stored.
+	return wc_format_decimal( $amount, bafw_get_base_price_decimals() );
+}
+
+/**
+ * Format an amount as plain text in the store currency.
+ *
+ * `wc_price()` returns markup with HTML entities for the currency symbol and spaces
+ * (for example `&#2547;&nbsp;` or `&euro;`). Stripping the tags alone leaves those entities,
+ * which then show up literally in plain-text emails, email subjects and JavaScript
+ * `textContent`. This returns real characters instead. Escape the result for its context.
+ *
+ * @param float $amount Amount to format.
+ * @param array $args   Optional. Arguments passed to `wc_price()`.
+ *
+ * @since 1.1.0
+ * @return string Formatted price without markup or entities.
+ */
+function bafw_price_text( $amount, $args = array() ) {
+	$text = html_entity_decode( wp_strip_all_tags( bafw_price( $amount, $args ) ), ENT_QUOTES, 'UTF-8' );
+
+	// Some currency symbols carry a trailing non-breaking space; trim it from both ends but
+	// keep the one between the amount and the symbol so they never wrap apart.
+	return (string) preg_replace( '/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $text );
+}
+
+/**
+ * Get a currency symbol as plain text, without HTML entities or surrounding spaces.
+ *
+ * `get_woocommerce_currency_symbol()` returns entities (and, for some currencies, a trailing
+ * `&nbsp;`), which shows as stray spaces in labels such as "Start price (৳ )".
+ *
+ * @param string $currency Optional. Currency code. Defaults to the current WooCommerce currency.
+ *
+ * @since 1.1.0
+ * @return string Currency symbol.
+ */
+function bafw_get_currency_symbol( $currency = '' ) {
+	$symbol = html_entity_decode( get_woocommerce_currency_symbol( $currency ), ENT_QUOTES, 'UTF-8' );
+
+	return (string) preg_replace( '/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $symbol );
+}
+
+/**
+ * Get the number of decimals of the base currency.
+ *
+ * Use this, not `wc_get_price_decimals()`, for any calculation on stored (base-currency)
+ * amounts: currency switchers filter `wc_get_price_decimals()` to the visitor's currency,
+ * which would round bids and minimums with the wrong precision (for example to whole yen).
+ *
+ * @since 1.1.0
+ * @return int Number of decimals.
+ */
+function bafw_get_base_price_decimals() {
+	/**
+	 * Filters the number of decimals of the base currency.
+	 *
+	 * @since 1.1.0
+	 * @param int $decimals Number of decimals.
+	 */
+	return absint( apply_filters( 'bafw_base_price_decimals', get_option( 'woocommerce_price_num_decimals', 2 ) ) );
+}

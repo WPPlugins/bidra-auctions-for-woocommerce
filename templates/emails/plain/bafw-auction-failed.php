@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var string                                              $fail_reason   Failure reason.
@@ -30,8 +30,8 @@ if ( 'reserve_not_met' === $fail_reason ) {
 	printf(
 		/* translators: 1: highest bid, 2: reserve price. */
 		esc_html__( 'The highest bid was %1$s, which did not reach the reserve price of %2$s.', 'bidra-auctions-for-woocommerce' ),
-		esc_html( wp_strip_all_tags( wc_price( $auction->get_current_bid() ) ) ),
-		esc_html( wp_strip_all_tags( wc_price( $auction->get_reserve_price() ) ) )
+		esc_html( bafw_price_text( $auction->get_current_bid(), array( 'convert' => false ) ) ),
+		esc_html( bafw_price_text( $auction->get_reserve_price(), array( 'convert' => false ) ) )
 	);
 } else {
 	esc_html_e( 'No bids were placed on this auction.', 'bidra-auctions-for-woocommerce' );

@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var array  $views    Available views, keyed by slug.
  * @var string $current  Slug of the view being displayed.
@@ -74,7 +74,7 @@ defined( 'ABSPATH' ) || exit;
 							</a>
 						</td>
 						<td data-title="<?php esc_attr_e( 'Current bid', 'bidra-auctions-for-woocommerce' ); ?>">
-							<?php echo wp_kses_post( wc_price( $bafw_auction->get_auction_price() ) ); ?>
+							<?php echo wp_kses_post( bafw_price( $bafw_auction->get_auction_price() ) ); ?>
 						</td>
 						<td data-title="<?php esc_attr_e( 'Status', 'bidra-auctions-for-woocommerce' ); ?>">
 							<?php

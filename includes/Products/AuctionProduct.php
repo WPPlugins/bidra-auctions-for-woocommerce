@@ -390,7 +390,7 @@ class AuctionProduct extends \WC_Product {
 			$minimum = $this->get_current_bid() + $this->get_bid_increment();
 		}
 
-		$minimum = round( (float) $minimum, wc_get_price_decimals() );
+		$minimum = round( (float) $minimum, bafw_get_base_price_decimals() );
 
 		/**
 		 * Filters the minimum acceptable bid for an auction.
@@ -891,7 +891,7 @@ class AuctionProduct extends \WC_Product {
 			$label = __( 'Starting bid:', 'bidra-auctions-for-woocommerce' );
 		}
 
-		$price_html = '<span class="bafw-price-label">' . esc_html( $label ) . '</span> ' . wc_price( $this->get_auction_price() );
+		$price_html = '<span class="bafw-price-label">' . esc_html( $label ) . '</span> ' . bafw_price( $this->get_auction_price() );
 
 		/**
 		 * Filters the auction price HTML.

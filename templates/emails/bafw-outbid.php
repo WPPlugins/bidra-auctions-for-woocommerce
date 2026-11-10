@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        The new highest bid.
@@ -31,8 +31,8 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 </p>
 
 <ul>
-	<li><?php esc_html_e( 'Current bid:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( wc_price( $amount ) ); ?></li>
-	<li><?php esc_html_e( 'Your next bid must be at least:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( wc_price( $auction->get_minimum_bid() ) ); ?></li>
+	<li><?php esc_html_e( 'Current bid:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( bafw_price( $amount, array( 'convert' => false ) ) ); ?></li>
+	<li><?php esc_html_e( 'Your next bid must be at least:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo wp_kses_post( bafw_price( $auction->get_minimum_bid(), array( 'convert' => false ) ) ); ?></li>
 	<li><?php esc_html_e( 'Auction ends:', 'bidra-auctions-for-woocommerce' ); ?> <?php echo esc_html( bafw_format_date( $auction->get_end_date() ) ); ?></li>
 </ul>
 

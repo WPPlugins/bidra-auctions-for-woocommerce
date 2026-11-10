@@ -134,7 +134,7 @@ class Products {
 		printf(
 			/* translators: 1: current bid, 2: number of bids. */
 			esc_html__( '%1$s from %2$s bids', 'bidra-auctions-for-woocommerce' ),
-			esc_html( wp_strip_all_tags( wc_price( $auction->get_auction_price() ) ) ),
+			esc_html( bafw_price_text( $auction->get_auction_price(), array( 'convert' => false ) ) ),
 			esc_html( number_format_i18n( $auction->get_bid_count() ) )
 		);
 

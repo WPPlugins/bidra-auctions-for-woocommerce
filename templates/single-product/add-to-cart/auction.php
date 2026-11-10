@@ -11,7 +11,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -28,12 +28,12 @@ $bafw_is_buy_now = $auction->is_buy_now_available();
 	<?php if ( $bafw_is_buy_now ) : ?>
 		<p class="bafw-add-to-cart__price">
 			<?php esc_html_e( 'Skip the auction and buy it now for', 'bidra-auctions-for-woocommerce' ); ?>
-			<strong><?php echo wp_kses_post( wc_price( $auction->get_buy_now_price() ) ); ?></strong>
+			<strong><?php echo wp_kses_post( bafw_price( $auction->get_buy_now_price() ) ); ?></strong>
 		</p>
 	<?php else : ?>
 		<p class="bafw-add-to-cart__price">
 			<?php esc_html_e( 'You won this auction with a bid of', 'bidra-auctions-for-woocommerce' ); ?>
-			<strong><?php echo wp_kses_post( wc_price( $auction->get_current_bid() ) ); ?></strong>
+			<strong><?php echo wp_kses_post( bafw_price( $auction->get_current_bid() ) ); ?></strong>
 		</p>
 	<?php endif; ?>
 

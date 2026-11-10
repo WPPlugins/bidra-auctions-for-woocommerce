@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        The new highest bid.
@@ -26,8 +26,8 @@ printf(
 
 echo "\n\n";
 
-echo esc_html__( 'Current bid:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( wp_strip_all_tags( wc_price( $amount ) ) ) . "\n";
-echo esc_html__( 'Your next bid must be at least:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( wp_strip_all_tags( wc_price( $auction->get_minimum_bid() ) ) ) . "\n";
+echo esc_html__( 'Current bid:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( bafw_price_text( $amount, array( 'convert' => false ) ) ) . "\n";
+echo esc_html__( 'Your next bid must be at least:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( bafw_price_text( $auction->get_minimum_bid(), array( 'convert' => false ) ) ) . "\n";
 echo esc_html__( 'Auction ends:', 'bidra-auctions-for-woocommerce' ) . ' ' . esc_html( bafw_format_date( $auction->get_end_date() ) ) . "\n\n";
 
 echo esc_html__( 'There is still time to win. Place a new bid before the auction closes.', 'bidra-auctions-for-woocommerce' ) . "\n\n";

@@ -16,6 +16,7 @@ return array(
     'BidraAuctionsForWooCommerce\\Ajax' => $baseDir . '/includes/Ajax.php',
     'BidraAuctionsForWooCommerce\\Bidding' => $baseDir . '/includes/Bidding.php',
     'BidraAuctionsForWooCommerce\\Bids' => $baseDir . '/includes/Bids.php',
+    'BidraAuctionsForWooCommerce\\CompatLoader' => $baseDir . '/includes/CompatLoader.php',
     'BidraAuctionsForWooCommerce\\Emails\\AbstractAuctionEmail' => $baseDir . '/includes/Emails/AbstractAuctionEmail.php',
     'BidraAuctionsForWooCommerce\\Emails\\AuctionFailed' => $baseDir . '/includes/Emails/AuctionFailed.php',
     'BidraAuctionsForWooCommerce\\Emails\\AuctionFinished' => $baseDir . '/includes/Emails/AuctionFinished.php',

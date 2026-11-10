@@ -205,7 +205,7 @@ class BidsTable extends \WP_List_Table {
 	 * @return string Column markup.
 	 */
 	public function column_bid( $item ) {
-		return wp_kses_post( wc_price( $item->bid ) );
+		return wp_kses_post( bafw_price( $item->bid, array( 'convert' => false ) ) );
 	}
 
 	/**

@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.5
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -17,6 +17,15 @@ defined( 'ABSPATH' ) || exit;
 
 $bafw_is_winning = is_user_logged_in() && $auction->get_current_bidder() === get_current_user_id();
 $bafw_minimum    = $auction->get_minimum_bid();
+
+// Follow the visitor's WooCommerce currency for the bid field (a currency switcher may change it).
+$bafw_decimals        = wc_get_price_decimals();
+$bafw_minimum_value   = wc_format_decimal( bafw_display_amount( $bafw_minimum, $auction ), $bafw_decimals );
+$bafw_step            = $bafw_decimals > 0 ? '0.' . str_repeat( '0', $bafw_decimals - 1 ) . '1' : '1';
+$bafw_price_format    = get_woocommerce_price_format();
+$bafw_symbol_first    = strpos( $bafw_price_format, '%1$s' ) < strpos( $bafw_price_format, '%2$s' );
+$bafw_currency_pos    = $bafw_symbol_first ? 'left' : 'right';
+$bafw_currency_symbol = bafw_get_currency_symbol();
 ?>
 <div class="bafw-auction" data-bafw-auction="<?php echo esc_attr( $auction->get_id() ); ?>">
 
@@ -95,7 +104,7 @@ $bafw_minimum    = $auction->get_minimum_bid();
 				printf(
 					/* translators: %s: the minimum acceptable bid. */
 					esc_html__( 'Enter %s or more', 'bidra-auctions-for-woocommerce' ),
-					'<strong data-bafw-field="minimum_bid_html">' . esc_html( wp_strip_all_tags( wc_price( $bafw_minimum ) ) ) . '</strong>'
+					'<strong data-bafw-field="minimum_bid_html">' . esc_html( bafw_price_text( $bafw_minimum ) ) . '</strong>'
 				);
 				?>
 			</p>
@@ -104,17 +113,26 @@ $bafw_minimum    = $auction->get_minimum_bid();
 				<label class="screen-reader-text" for="bafw_bid_value">
 					<?php esc_html_e( 'Your bid', 'bidra-auctions-for-woocommerce' ); ?>
 				</label>
-				<input
-					type="number"
-					class="bafw-bid-form__input input-text"
-					name="bafw_bid_value"
-					id="bafw_bid_value"
-					value="<?php echo esc_attr( $bafw_minimum ); ?>"
-					min="<?php echo esc_attr( $bafw_minimum ); ?>"
-					data-bafw-field="minimum_bid_input"
-					step="any"
-					required
-				/>
+				<span class="bafw-bid-form__field bafw-bid-form__field--<?php echo esc_attr( $bafw_currency_pos ); ?>">
+					<?php if ( $bafw_symbol_first ) : ?>
+						<span class="bafw-bid-form__currency" aria-hidden="true"><?php echo esc_html( $bafw_currency_symbol ); ?></span>
+					<?php endif; ?>
+					<input
+						type="number"
+						class="bafw-bid-form__input input-text"
+						name="bafw_bid_value"
+						id="bafw_bid_value"
+						value="<?php echo esc_attr( $bafw_minimum_value ); ?>"
+						min="<?php echo esc_attr( $bafw_minimum_value ); ?>"
+						data-bafw-field="minimum_bid_input"
+						step="<?php echo esc_attr( $bafw_step ); ?>"
+						inputmode="decimal"
+						required
+					/>
+					<?php if ( ! $bafw_symbol_first ) : ?>
+						<span class="bafw-bid-form__currency" aria-hidden="true"><?php echo esc_html( $bafw_currency_symbol ); ?></span>
+					<?php endif; ?>
+				</span>
 				<button type="submit" class="button alt bafw-bid-form__button">
 					<?php esc_html_e( 'Place bid', 'bidra-auctions-for-woocommerce' ); ?>
 				</button>

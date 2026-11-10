@@ -160,7 +160,7 @@ class WinnersTable extends \WP_List_Table {
 	 * @return string Column markup.
 	 */
 	public function column_bid( $item ) {
-		return wp_kses_post( wc_price( $item->get_current_bid() ) );
+		return wp_kses_post( bafw_price( $item->get_current_bid(), array( 'convert' => false ) ) );
 	}
 
 	/**

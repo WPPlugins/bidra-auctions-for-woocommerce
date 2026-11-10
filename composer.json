@@ -12,7 +12,10 @@
   "autoload": {
     "psr-4": {
       "BidraAuctionsForWooCommerce\\": "includes/"
-    }
+    },
+    "exclude-from-classmap": [
+      "includes/compat/"
+    ]
   },
   "config": {
     "optimize-autoloader": true,

@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -58,7 +58,7 @@ $bafw_bids = \BidraAuctionsForWooCommerce\Bids::query(
 						<?php endif; ?>
 					</td>
 					<td class="bafw-history__bid" data-title="<?php esc_attr_e( 'Bid', 'bidra-auctions-for-woocommerce' ); ?>">
-						<?php echo wp_kses_post( wc_price( $bafw_bid->bid ) ); ?>
+						<?php echo wp_kses_post( bafw_price( $bafw_bid->bid ) ); ?>
 					</td>
 					<td class="bafw-history__date" data-title="<?php esc_attr_e( 'Date', 'bidra-auctions-for-woocommerce' ); ?>">
 						<?php echo esc_html( bafw_format_date( $bafw_bid->date_created ) ); ?>

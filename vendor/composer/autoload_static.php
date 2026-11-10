@@ -31,6 +31,7 @@ class ComposerStaticInit53e0009af2522ee4a344d7add817a2ec
         'BidraAuctionsForWooCommerce\\Ajax' => __DIR__ . '/../..' . '/includes/Ajax.php',
         'BidraAuctionsForWooCommerce\\Bidding' => __DIR__ . '/../..' . '/includes/Bidding.php',
         'BidraAuctionsForWooCommerce\\Bids' => __DIR__ . '/../..' . '/includes/Bids.php',
+        'BidraAuctionsForWooCommerce\\CompatLoader' => __DIR__ . '/../..' . '/includes/CompatLoader.php',
         'BidraAuctionsForWooCommerce\\Emails\\AbstractAuctionEmail' => __DIR__ . '/../..' . '/includes/Emails/AbstractAuctionEmail.php',
         'BidraAuctionsForWooCommerce\\Emails\\AuctionFailed' => __DIR__ . '/../..' . '/includes/Emails/AuctionFailed.php',
         'BidraAuctionsForWooCommerce\\Emails\\AuctionFinished' => __DIR__ . '/../..' . '/includes/Emails/AuctionFinished.php',

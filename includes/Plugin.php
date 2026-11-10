@@ -310,6 +310,9 @@ class Plugin {
 		new Shortcodes();
 		new Emails\Emails();
 
+		// Load third-party plugin integrations (only for plugins that are active).
+		new CompatLoader();
+
 		// Load frontend classes.
 		new Frontend\Frontend();
 		new Frontend\Cart();
