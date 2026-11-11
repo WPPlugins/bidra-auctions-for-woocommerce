@@ -204,14 +204,15 @@ function bafw_get_account_auctions_url( $view = '' ) {
  */
 function bafw_get_account_auction_views() {
 	$views = array(
-		'bids'    => __( 'My bids', 'bidra-auctions-for-woocommerce' ),
-		'winning' => __( 'Winning', 'bidra-auctions-for-woocommerce' ),
-		'won'     => __( 'Won', 'bidra-auctions-for-woocommerce' ),
+		'active' => __( 'Active bids', 'bidra-auctions-for-woocommerce' ),
+		'won'    => __( 'Won', 'bidra-auctions-for-woocommerce' ),
 	);
 
 	if ( bafw_is_watchlist_enabled() ) {
 		$views['watchlist'] = __( 'Watchlist', 'bidra-auctions-for-woocommerce' );
 	}
+
+	$views['lost'] = __( 'Lost', 'bidra-auctions-for-woocommerce' );
 
 	/**
 	 * Filters the My Account auction views.
@@ -653,4 +654,458 @@ function bafw_is_marketplace_active() {
 	 * @param bool $active Whether a marketplace is active. Default false.
 	 */
 	return (bool) apply_filters( 'bafw_marketplace_active', false );
+}
+
+/**
+ * Get the badge types that can be shown on auctions in product lists.
+ *
+ * @since 1.3.0
+ * @return array Badge labels keyed by badge slug.
+ */
+function bafw_get_badge_types() {
+	/**
+	 * Filters the auction badge types.
+	 *
+	 * @since 1.3.0
+	 * @param array $types Badge labels keyed by badge slug.
+	 */
+	return (array) apply_filters(
+		'bafw_badge_types',
+		array(
+			'live'        => __( 'Live', 'bidra-auctions-for-woocommerce' ),
+			'starts_soon' => __( 'Starts soon', 'bidra-auctions-for-woocommerce' ),
+			'ending_soon' => __( 'Ending soon', 'bidra-auctions-for-woocommerce' ),
+			'ended'       => __( 'Ended', 'bidra-auctions-for-woocommerce' ),
+			'sold'        => __( 'Sold', 'bidra-auctions-for-woocommerce' ),
+			'no_reserve'  => __( 'No reserve', 'bidra-auctions-for-woocommerce' ),
+			'reserve_met' => __( 'Reserve met', 'bidra-auctions-for-woocommerce' ),
+		)
+	);
+}
+
+/**
+ * Get the number of seconds before the end at which an auction counts as "ending soon".
+ *
+ * @since 1.3.0
+ * @return int Threshold in seconds. 0 disables the ending-soon state.
+ */
+function bafw_get_ending_soon_seconds() {
+	$seconds = absint( get_option( 'bafw_ending_soon_minutes', 60 ) ) * MINUTE_IN_SECONDS;
+
+	/**
+	 * Filters the ending-soon threshold.
+	 *
+	 * @since 1.3.0
+	 * @param int $seconds Threshold in seconds.
+	 */
+	return absint( apply_filters( 'bafw_ending_soon_seconds', $seconds ) );
+}
+
+/**
+ * Check whether a running auction is about to end.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ *
+ * @since 1.3.0
+ * @return bool True when the auction is running and inside the ending-soon threshold.
+ */
+function bafw_is_ending_soon( $auction ) {
+	$threshold = bafw_get_ending_soon_seconds();
+
+	return $threshold > 0 && $auction->is_running() && $auction->get_seconds_remaining() <= $threshold;
+}
+
+/**
+ * Get the badges to show for an auction in product lists.
+ *
+ * Only badges enabled in the settings are returned.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ *
+ * @since 1.3.0
+ * @return array Badge labels keyed by badge slug, in display order.
+ */
+function bafw_get_auction_badges( $auction ) {
+	$types   = bafw_get_badge_types();
+	$enabled = get_option( 'bafw_loop_badges', array_keys( $types ) );
+	$enabled = is_array( $enabled ) ? $enabled : array();
+	$slugs   = array();
+
+	if ( $auction->is_closed() ) {
+		$slugs[] = $auction->is_sold() ? 'sold' : 'ended';
+	} elseif ( $auction->is_scheduled() ) {
+		$slugs[] = 'starts_soon';
+	} else {
+		$slugs[] = bafw_is_ending_soon( $auction ) && in_array( 'ending_soon', $enabled, true ) ? 'ending_soon' : 'live';
+
+		if ( ! $auction->has_reserve() ) {
+			$slugs[] = 'no_reserve';
+		} elseif ( $auction->is_reserve_met() ) {
+			$slugs[] = 'reserve_met';
+		}
+	}
+
+	$badges = array();
+
+	foreach ( $slugs as $slug ) {
+		if ( isset( $types[ $slug ] ) && in_array( $slug, $enabled, true ) ) {
+			$badges[ $slug ] = $types[ $slug ];
+		}
+	}
+
+	/**
+	 * Filters the badges shown for an auction in product lists.
+	 *
+	 * @since 1.3.0
+	 * @param array          $badges  Badge labels keyed by badge slug.
+	 * @param AuctionProduct $auction Auction product object.
+	 */
+	return (array) apply_filters( 'bafw_auction_badges', $badges, $auction );
+}
+
+/**
+ * Get the labels of the bid statuses shown to a bidder.
+ *
+ * @since 1.3.0
+ * @return array Status labels keyed by status slug.
+ */
+function bafw_get_bid_status_labels() {
+	/**
+	 * Filters the bid status labels.
+	 *
+	 * @since 1.3.0
+	 * @param array $labels Status labels keyed by status slug.
+	 */
+	return (array) apply_filters(
+		'bafw_bid_status_labels',
+		array(
+			'winning' => __( 'You are winning', 'bidra-auctions-for-woocommerce' ),
+			'outbid'  => __( 'You have been outbid', 'bidra-auctions-for-woocommerce' ),
+			'won'     => __( 'You won', 'bidra-auctions-for-woocommerce' ),
+			'lost'    => __( 'Not won', 'bidra-auctions-for-woocommerce' ),
+		)
+	);
+}
+
+/**
+ * Get where a user stands in an auction.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ * @param int            $user_id Optional. User ID. Defaults to the current user.
+ *
+ * @since 1.3.0
+ * @return string `winning`, `outbid`, `won`, `lost`, or an empty string when the user has not bid.
+ */
+function bafw_get_bid_status( $auction, $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	$status  = '';
+
+	if ( $user_id && $auction instanceof AuctionProduct ) {
+		if ( $auction->is_closed() ) {
+			if ( $auction->is_winner( $user_id ) ) {
+				$status = 'won';
+			} elseif ( \BidraAuctionsForWooCommerce\Bids::has_user_bid( $auction->get_id(), $user_id ) ) {
+				$status = 'lost';
+			}
+		} elseif ( $auction->get_bid_count() > 0 && $auction->get_current_bidder() === $user_id ) {
+			$status = 'winning';
+		} elseif ( \BidraAuctionsForWooCommerce\Bids::has_user_bid( $auction->get_id(), $user_id ) ) {
+			$status = 'outbid';
+		}
+	}
+
+	/**
+	 * Filters where a user stands in an auction.
+	 *
+	 * Return an empty string to hide the status (for example while a sealed auction runs),
+	 * or a custom slug that has a label in `bafw_bid_status_labels`.
+	 *
+	 * @since 1.3.0
+	 * @param string              $status  Status slug, or an empty string.
+	 * @param AuctionProduct|bool $auction Auction product object.
+	 * @param int                 $user_id User ID.
+	 */
+	return (string) apply_filters( 'bafw_bid_status', $status, $auction, $user_id );
+}
+
+/**
+ * Get the bid status badge markup for a user.
+ *
+ * The element is always printed for logged-in users, hidden while there is no status, so
+ * the live refresh can reveal it when the user is outbid.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ * @param int            $user_id Optional. User ID. Defaults to the current user.
+ *
+ * @since 1.3.0
+ * @return string Badge markup, or an empty string for logged-out visitors.
+ */
+function bafw_get_bid_status_html( $auction, $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+
+	if ( ! $user_id || ! $auction instanceof AuctionProduct ) {
+		return '';
+	}
+
+	return bafw_get_template_html(
+		'global/auction-bid-status.php',
+		array(
+			'auction' => $auction,
+			'status'  => bafw_get_bid_status( $auction, $user_id ),
+			'labels'  => bafw_get_bid_status_labels(),
+		)
+	);
+}
+
+/**
+ * Get the quick-bid amounts offered under the bid field.
+ *
+ * Each amount is a number of increments above (or, for auctions that bid downwards,
+ * below) the current bid, starting at the next acceptable bid.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ *
+ * @since 1.3.0
+ * @return array[] List of quick bids: `value` (amount in the visitor's currency, for the
+ *                 field) and `label` (formatted price).
+ */
+function bafw_get_quick_bids( $auction ) {
+	if ( 'yes' !== get_option( 'bafw_quick_bids_enabled', 'yes' ) || ! $auction instanceof AuctionProduct || ! $auction->is_running() ) {
+		return array();
+	}
+
+	/**
+	 * Filters the increment multipliers offered as quick bids.
+	 *
+	 * The first quick bid is always the next acceptable bid; `2` is one increment further,
+	 * and so on.
+	 *
+	 * @since 1.3.0
+	 * @param int[]          $multipliers Increment multipliers. Default 1, 2 and 5.
+	 * @param AuctionProduct $auction     Auction product object.
+	 */
+	$multipliers = (array) apply_filters( 'bafw_quick_bid_multipliers', array( 1, 2, 5 ), $auction );
+	$minimum     = (float) $auction->get_minimum_bid();
+	$increment   = (float) $auction->get_bid_increment();
+	$down        = 'down' === $auction->get_bid_direction();
+	$maximum     = bafw_get_max_bid_amount();
+	$decimals    = bafw_get_base_price_decimals();
+	$quick_bids  = array();
+
+	foreach ( $multipliers as $multiplier ) {
+		$steps  = max( 0, absint( $multiplier ) - 1 );
+		$amount = round( $down ? $minimum - ( $steps * $increment ) : $minimum + ( $steps * $increment ), $decimals );
+
+		if ( $amount <= 0 || $amount > $maximum ) {
+			continue;
+		}
+
+		$value = wc_format_decimal( bafw_display_amount( $amount, $auction ), wc_get_price_decimals() );
+
+		$quick_bids[ $value ] = array(
+			'value' => $value,
+			'label' => bafw_price_text( $amount, array( 'auction' => $auction ) ),
+		);
+	}
+
+	/**
+	 * Filters the quick bids offered for an auction.
+	 *
+	 * @since 1.3.0
+	 * @param array[]        $quick_bids List of quick bids (`value`, `label`).
+	 * @param AuctionProduct $auction    Auction product object.
+	 */
+	return (array) apply_filters( 'bafw_quick_bids', array_values( $quick_bids ), $auction );
+}
+
+/**
+ * Get the ID of the page that holds the auction terms.
+ *
+ * @since 1.3.0
+ * @return int Page ID, or 0 when bidders are not asked to accept terms.
+ */
+function bafw_get_terms_page_id() {
+	$page_id = absint( get_option( 'bafw_terms_page_id', 0 ) );
+
+	if ( $page_id && 'publish' !== get_post_status( $page_id ) ) {
+		$page_id = 0;
+	}
+
+	/**
+	 * Filters the auction terms page.
+	 *
+	 * @since 1.3.0
+	 * @param int $page_id Page ID, or 0.
+	 */
+	return absint( apply_filters( 'bafw_terms_page_id', $page_id ) );
+}
+
+/**
+ * Check whether a user still has to accept the auction terms before bidding.
+ *
+ * @param int $user_id Optional. User ID. Defaults to the current user.
+ *
+ * @since 1.3.0
+ * @return bool True when the store has auction terms the user has not accepted yet.
+ */
+function bafw_is_terms_consent_required( $user_id = 0 ) {
+	$user_id  = $user_id ? absint( $user_id ) : get_current_user_id();
+	$required = bafw_get_terms_page_id() > 0 && $user_id > 0 && ! get_user_meta( $user_id, '_bafw_terms_accepted', true );
+
+	/**
+	 * Filters whether a user still has to accept the auction terms.
+	 *
+	 * @since 1.3.0
+	 * @param bool $required Whether consent is required.
+	 * @param int  $user_id  User ID.
+	 */
+	return (bool) apply_filters( 'bafw_is_terms_consent_required', $required, $user_id );
+}
+
+/**
+ * Record that a user accepted the auction terms.
+ *
+ * @param int $user_id User ID.
+ *
+ * @since 1.3.0
+ * @return void
+ */
+function bafw_record_terms_consent( $user_id ) {
+	$user_id = absint( $user_id );
+
+	if ( ! $user_id ) {
+		return;
+	}
+
+	// Stored in UTC together with the page that was accepted.
+	update_user_meta( $user_id, '_bafw_terms_accepted', gmdate( 'Y-m-d H:i:s' ) );
+	update_user_meta( $user_id, '_bafw_terms_page_id', bafw_get_terms_page_id() );
+
+	/**
+	 * Fires after a user accepted the auction terms.
+	 *
+	 * @since 1.3.0
+	 * @param int $user_id User ID.
+	 */
+	do_action( 'bafw_terms_accepted', $user_id );
+}
+
+/**
+ * Start a new listing for an auction.
+ *
+ * The bids of the listing that just ended stay in the bid table as an archive; the
+ * auction itself starts again without bids. The caller resets the auction state and
+ * saves the product.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ *
+ * @since 1.3.0
+ * @return int The new listing number.
+ */
+function bafw_start_new_listing( $auction ) {
+	$listing = $auction->get_listing() + 1;
+
+	$auction->update_meta_data( '_bafw_listing', $listing );
+
+	// Bids read the listing straight from post meta, so store it right away.
+	update_post_meta( $auction->get_id(), '_bafw_listing', $listing );
+
+	\BidraAuctionsForWooCommerce\Bids::flush_cache();
+
+	/**
+	 * Fires when an auction starts a new listing.
+	 *
+	 * @since 1.3.0
+	 * @param AuctionProduct $auction Auction product object.
+	 * @param int            $listing The new listing number.
+	 */
+	do_action( 'bafw_new_listing', $auction, $listing );
+
+	return $listing;
+}
+
+/**
+ * Get the auction status filters available on the storefront.
+ *
+ * @since 1.3.0
+ * @return array Filter labels keyed by the `auction_status` query value.
+ */
+function bafw_get_auction_status_filters() {
+	/**
+	 * Filters the storefront auction status filters.
+	 *
+	 * @since 1.3.0
+	 * @param array $filters Filter labels keyed by the `auction_status` query value.
+	 */
+	return (array) apply_filters(
+		'bafw_auction_status_filters',
+		array(
+			'live'     => __( 'Live', 'bidra-auctions-for-woocommerce' ),
+			'upcoming' => __( 'Upcoming', 'bidra-auctions-for-woocommerce' ),
+			'ended'    => __( 'Ended', 'bidra-auctions-for-woocommerce' ),
+		)
+	);
+}
+
+/**
+ * Get the auction status requested on the storefront with `?auction_status=`.
+ *
+ * @since 1.3.0
+ * @return string Status slug, or an empty string.
+ */
+function bafw_get_requested_auction_status() {
+	// Reading a catalog filter is a navigation concern, so no nonce is required.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$status = isset( $_GET['auction_status'] ) ? sanitize_key( wp_unslash( $_GET['auction_status'] ) ) : '';
+
+	return array_key_exists( $status, bafw_get_auction_status_filters() ) ? $status : '';
+}
+
+/**
+ * Convert a site-local date string to an ISO 8601 date with the site's UTC offset.
+ *
+ * @param string $date Date in `Y-m-d H:i:s` format, site local time.
+ *
+ * @since 1.3.0
+ * @return string ISO 8601 date, or an empty string when the date is invalid.
+ */
+function bafw_get_iso_date( $date ) {
+	$timestamp = bafw_local_to_timestamp( $date );
+
+	return $timestamp ? wp_date( 'c', $timestamp ) : '';
+}
+
+/**
+ * Get the URL that downloads a calendar (.ics) reminder for an auction.
+ *
+ * @param AuctionProduct $auction Auction product object.
+ *
+ * @since 1.3.0
+ * @return string Calendar URL, or an empty string when the auction has already ended.
+ */
+function bafw_get_calendar_url( $auction ) {
+	if ( ! $auction instanceof AuctionProduct || $auction->is_closed() || $auction->has_ended() || ! $auction->get_end_date() ) {
+		return '';
+	}
+
+	return add_query_arg( 'bafw_calendar', $auction->get_id(), home_url( '/' ) );
+}
+
+/**
+ * Get the settings JavaScript needs to format an amount like `wc_price()` does.
+ *
+ * Uses the currency shown to the visitor, so it follows a currency switcher.
+ *
+ * @since 1.3.0
+ * @return array Price format settings.
+ */
+function bafw_get_price_format_settings() {
+	return array(
+		'symbol'            => bafw_get_currency_symbol(),
+		'decimals'          => wc_get_price_decimals(),
+		'decimalSeparator'  => wc_get_price_decimal_separator(),
+		'thousandSeparator' => wc_get_price_thousand_separator(),
+		// %1$s is the symbol and %2$s the amount.
+		'format'            => html_entity_decode( get_woocommerce_price_format(), ENT_QUOTES, 'UTF-8' ),
+	);
 }

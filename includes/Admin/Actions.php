@@ -25,7 +25,6 @@ class Actions {
 		add_action( 'admin_post_bafw_update_settings', array( __CLASS__, 'handle_settings' ) );
 		add_action( 'admin_init', array( __CLASS__, 'handle_bid_actions' ) );
 		add_action( 'admin_post_bafw_close_auction', array( __CLASS__, 'handle_close_auction' ) );
-		add_action( 'delete_post', array( __CLASS__, 'delete_auction_bids' ) );
 	}
 
 	/**
@@ -57,6 +56,10 @@ class Actions {
 			'bafw_countdown_in_loop',
 			'bafw_ajax_refresh_enabled',
 			'bafw_delete_data_on_uninstall',
+			'bafw_quick_bids_enabled',
+			'bafw_bid_confirmation',
+			'bafw_show_watchers_count',
+			'bafw_local_time_enabled',
 		);
 
 		// The nonce is verified by check_admin_referer() above.
@@ -79,6 +82,20 @@ class Actions {
 			'bafw_ajax_refresh_interval',
 			isset( $_POST['bafw_ajax_refresh_interval'] ) ? max( 5, absint( wp_unslash( $_POST['bafw_ajax_refresh_interval'] ) ) ) : 10
 		);
+
+		update_option(
+			'bafw_terms_page_id',
+			isset( $_POST['bafw_terms_page_id'] ) ? absint( wp_unslash( $_POST['bafw_terms_page_id'] ) ) : 0
+		);
+
+		update_option(
+			'bafw_ending_soon_minutes',
+			isset( $_POST['bafw_ending_soon_minutes'] ) ? min( 10080, absint( wp_unslash( $_POST['bafw_ending_soon_minutes'] ) ) ) : 60
+		);
+
+		$badges = isset( $_POST['bafw_loop_badges'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['bafw_loop_badges'] ) ) : array();
+
+		update_option( 'bafw_loop_badges', array_values( array_intersect( array_keys( bafw_get_badge_types() ), $badges ) ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		/**
@@ -186,18 +203,24 @@ class Actions {
 	 * Get the URL that closes an auction manually.
 	 *
 	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
-	 * @param string                                               $outcome Either `end` (resolve the bids now) or `sold` (sold outside the store).
+	 * @param string                                               $outcome `end` (resolve the bids now), `sold` (sold outside the store),
+	 *                                                                      `extend` (add time, with a `seconds` argument) or `restart`.
+	 * @param array                                                $args    Optional. Extra query arguments.
 	 *
 	 * @since 1.0.5
+	 * @since 1.3.0 Added the `extend` and `restart` outcomes and the `$args` parameter.
 	 * @return string Action URL.
 	 */
-	public static function get_close_auction_url( $auction, $outcome ) {
+	public static function get_close_auction_url( $auction, $outcome, $args = array() ) {
 		return wp_nonce_url(
 			add_query_arg(
-				array(
-					'action'     => 'bafw_close_auction',
-					'auction_id' => $auction->get_id(),
-					'outcome'    => $outcome,
+				array_merge(
+					array(
+						'action'     => 'bafw_close_auction',
+						'auction_id' => $auction->get_id(),
+						'outcome'    => $outcome,
+					),
+					(array) $args
 				),
 				admin_url( 'admin-post.php' )
 			),
@@ -242,6 +265,38 @@ class Actions {
 			Scheduler::mark_sold_offline( $auction );
 
 			bidra_auctions_for_woocommerce()->flash_notice( __( 'The auction has been closed and marked as sold.', 'bidra-auctions-for-woocommerce' ), 'success' );
+		} elseif ( 'extend' === $outcome ) {
+			$seconds = isset( $_GET['seconds'] ) ? absint( wp_unslash( $_GET['seconds'] ) ) : 0;
+
+			// Never more than 90 days at a time; anything longer is a new end date in the editor.
+			$seconds = min( 90 * DAY_IN_SECONDS, $seconds );
+
+			if ( Scheduler::extend( $auction, $seconds ) ) {
+				bidra_auctions_for_woocommerce()->flash_notice(
+					sprintf(
+						/* translators: 1: the time added, 2: the new end date. */
+						__( 'The auction has been extended by %1$s. It now ends on %2$s.', 'bidra-auctions-for-woocommerce' ),
+						bafw_format_duration( $seconds ),
+						bafw_format_date( bafw_get_auction( $auction_id )->get_end_date() )
+					),
+					'success'
+				);
+			} else {
+				bidra_auctions_for_woocommerce()->flash_notice( __( 'Only an auction that is still open can be extended.', 'bidra-auctions-for-woocommerce' ), 'error' );
+			}
+		} elseif ( 'restart' === $outcome ) {
+			if ( Scheduler::restart( $auction ) ) {
+				bidra_auctions_for_woocommerce()->flash_notice(
+					sprintf(
+						/* translators: %s: the new end date. */
+						__( 'The auction has been restarted without bids and now ends on %s. Its earlier bids are kept under "Previous listing" in the Bids tab.', 'bidra-auctions-for-woocommerce' ),
+						bafw_format_date( bafw_get_auction( $auction_id )->get_end_date() )
+					),
+					'success'
+				);
+			} else {
+				bidra_auctions_for_woocommerce()->flash_notice( __( 'An auction that has been paid for cannot be restarted.', 'bidra-auctions-for-woocommerce' ), 'error' );
+			}
 		} else {
 			bidra_auctions_for_woocommerce()->flash_notice( __( 'This auction has already closed.', 'bidra-auctions-for-woocommerce' ), 'error' );
 		}

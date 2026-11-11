@@ -22,7 +22,46 @@ class Bidding {
 	 * @since 1.0.0
 	 */
 	public function __construct() {
+		// Runs before every bid handler (add-ons handle their own auction types at priority 15).
+		add_action( 'wp_loaded', array( $this, 'record_terms_consent' ), 5 );
 		add_action( 'wp_loaded', array( $this, 'handle_bid_request' ), 20 );
+
+		// Products are also deleted outside wp-admin (REST API, WP-CLI, vendor dashboards).
+		add_action( 'delete_post', array( __CLASS__, 'delete_auction_bids' ) );
+	}
+
+	/**
+	 * Remove the bids of a product that is being deleted permanently.
+	 *
+	 * @param int $post_id Post ID.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public static function delete_auction_bids( $post_id ) {
+		if ( 'product' === get_post_type( $post_id ) ) {
+			Bids::delete_by_auction( $post_id );
+		}
+	}
+
+	/**
+	 * Store the bidder's consent to the auction terms when it is sent with a bid.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public function record_terms_consent() {
+		if ( ! isset( $_POST['bafw_place_bid'], $_POST['bafw_accept_terms'], $_POST['bafw_bid_nonce'] ) || ! is_user_logged_in() ) {
+			return;
+		}
+
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['bafw_bid_nonce'] ) ), 'bafw_place_bid' ) ) {
+			return;
+		}
+
+		if ( bafw_is_terms_consent_required( get_current_user_id() ) ) {
+			bafw_record_terms_consent( get_current_user_id() );
+		}
 	}
 
 	/**
@@ -146,15 +185,17 @@ class Bidding {
 
 		// Derive the auction state from the bid table rather than incrementing the stored
 		// meta, so the two can never drift apart if a write is interleaved.
-		$highest = Bids::get_highest( $auction_id );
+		$leading = Bids::get_leading( $auction_id );
 
-		$auction->set_current_bid( $highest ? $highest->bid : $amount );
-		$auction->set_current_bidder( $highest ? absint( $highest->user_id ) : $user_id );
+		$auction->set_current_bid( $leading ? $leading->bid : $amount );
+		$auction->set_current_bidder( $leading ? absint( $leading->user_id ) : $user_id );
 		$auction->set_bid_count( Bids::count( array( 'auction_id' => $auction_id ) ) );
 		$auction->sync_price();
 		$auction->save();
 
 		ProductType::sync_visibility( $auction );
+
+		update_user_meta( $user_id, '_bafw_last_bid_time', microtime( true ) );
 
 		self::release_lock( $auction_id );
 
@@ -169,7 +210,8 @@ class Bidding {
 		 */
 		do_action( 'bafw_bid_placed', $bid_id, $auction, $amount, $user_id );
 
-		if ( $previous_bidder && $previous_bidder !== $user_id ) {
+		// Only announce an outbid when the lead actually changed hands.
+		if ( $previous_bidder && $previous_bidder !== $user_id && $auction->get_current_bidder() !== $previous_bidder ) {
 			/**
 			 * Fires when a bidder has been outbid.
 			 *
@@ -346,14 +388,70 @@ class Bidding {
 
 		$minimum = $auction->get_minimum_bid();
 
-		if ( $amount < $minimum ) {
-			return new \WP_Error(
+		/**
+		 * Filters whether a bid amount is acceptable compared with the auction's threshold.
+		 *
+		 * For a regular auction the bid must be at least the minimum bid. Add-ons that add
+		 * other auction types (for example reverse auctions, where a bid must be at most the
+		 * threshold) change the comparison here.
+		 *
+		 * @since 1.3.0
+		 * @param bool           $acceptable Whether the amount is acceptable.
+		 * @param float          $amount     Bid amount.
+		 * @param float          $minimum    The threshold returned by `get_minimum_bid()`.
+		 * @param AuctionProduct $auction    Auction product object.
+		 * @param int            $user_id    Bidder user ID.
+		 */
+		$acceptable = (bool) apply_filters( 'bafw_is_bid_amount_acceptable', $amount >= $minimum, $amount, $minimum, $auction, $user_id );
+
+		if ( ! $acceptable ) {
+			$error = new \WP_Error(
 				'bafw_amount_too_low',
 				sprintf(
 					/* translators: %s: the minimum acceptable bid. */
 					__( 'Your bid is too low. The minimum bid for this auction is %s.', 'bidra-auctions-for-woocommerce' ),
 					bafw_price_text( $minimum )
 				)
+			);
+
+			/**
+			 * Filters the error returned for a bid amount that is not acceptable.
+			 *
+			 * @since 1.3.0
+			 * @param \WP_Error      $error   The error.
+			 * @param float          $amount  Bid amount.
+			 * @param float          $minimum The threshold returned by `get_minimum_bid()`.
+			 * @param AuctionProduct $auction Auction product object.
+			 */
+			$error = apply_filters( 'bafw_bid_amount_error', $error, $amount, $minimum, $auction );
+
+			return is_wp_error( $error ) ? $error : new \WP_Error( 'bafw_invalid_amount', __( 'This bid amount is not accepted.', 'bidra-auctions-for-woocommerce' ) );
+		}
+
+		if ( bafw_is_terms_consent_required( $user_id ) ) {
+			return new \WP_Error(
+				'bafw_terms_required',
+				__( 'Please accept the auction terms before placing your first bid.', 'bidra-auctions-for-woocommerce' )
+			);
+		}
+
+		/**
+		 * Filters the minimum number of seconds between two bids by the same user.
+		 *
+		 * Protects against double submissions and scripted bid floods. Return 0 to disable.
+		 *
+		 * @since 1.3.0
+		 * @param float          $seconds Minimum seconds between bids. Default 2.
+		 * @param int            $user_id Bidder user ID.
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		$interval = (float) apply_filters( 'bafw_bid_flood_interval', 2, $user_id, $auction );
+		$last_bid = (float) get_user_meta( $user_id, '_bafw_last_bid_time', true );
+
+		if ( $interval > 0 && $last_bid > 0 && ( microtime( true ) - $last_bid ) < $interval ) {
+			return new \WP_Error(
+				'bafw_bid_flood',
+				__( 'You are bidding too quickly. Please wait a moment and try again.', 'bidra-auctions-for-woocommerce' )
 			);
 		}
 
@@ -415,11 +513,11 @@ class Bidding {
 			return;
 		}
 
-		$highest = Bids::get_highest( $auction->get_id() );
+		$leading = Bids::get_leading( $auction->get_id() );
 		$count   = Bids::count( array( 'auction_id' => $auction->get_id() ) );
 
-		$auction->set_current_bid( $highest ? $highest->bid : 0 );
-		$auction->set_current_bidder( $highest ? $highest->user_id : 0 );
+		$auction->set_current_bid( $leading ? $leading->bid : 0 );
+		$auction->set_current_bidder( $leading ? $leading->user_id : 0 );
 		$auction->set_bid_count( $count );
 		$auction->sync_price();
 		$auction->save();

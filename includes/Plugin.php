@@ -308,7 +308,17 @@ class Plugin {
 		new Scheduler();
 		new Ajax();
 		new Shortcodes();
+		new Blocks();
 		new Emails\Emails();
+		new StructuredData();
+		new Privacy();
+		new ImportExport();
+		new Admin\Duplicate();
+		new Admin\SiteHealth();
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			Cli::register();
+		}
 
 		// Load third-party plugin integrations (only for plugins that are active).
 		new CompatLoader();
@@ -324,6 +334,8 @@ class Plugin {
 			new Admin\Actions();
 			new Admin\ProductData();
 			new Admin\Products();
+			new Admin\SetupWizard();
+			new Admin\DashboardWidget();
 		}
 
 		/**

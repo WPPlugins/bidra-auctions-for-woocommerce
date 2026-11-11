@@ -154,6 +154,57 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 						<input name="bafw_watchlist_enabled" id="bafw_watchlist_enabled" type="checkbox" value="yes" <?php checked( get_option( 'bafw_watchlist_enabled' ), 'yes' ); ?> />
 						<?php esc_html_e( 'Let customers save auctions to a watchlist', 'bidra-auctions-for-woocommerce' ); ?>
 					</label>
+					<br />
+					<label for="bafw_show_watchers_count">
+						<input name="bafw_show_watchers_count" id="bafw_show_watchers_count" type="checkbox" value="yes" <?php checked( get_option( 'bafw_show_watchers_count', 'no' ), 'yes' ); ?> />
+						<?php esc_html_e( 'Show how many people are watching on the auction page', 'bidra-auctions-for-woocommerce' ); ?>
+					</label>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Quick bids', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<label for="bafw_quick_bids_enabled">
+						<input name="bafw_quick_bids_enabled" id="bafw_quick_bids_enabled" type="checkbox" value="yes" <?php checked( get_option( 'bafw_quick_bids_enabled', 'yes' ), 'yes' ); ?> />
+						<?php esc_html_e( 'Show quick-bid buttons under the bid field', 'bidra-auctions-for-woocommerce' ); ?>
+					</label>
+					<p class="description"><?php esc_html_e( 'One-click amounts for the next bid, one increment further and four increments further.', 'bidra-auctions-for-woocommerce' ); ?></p>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Bid confirmation', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<label for="bafw_bid_confirmation">
+						<input name="bafw_bid_confirmation" id="bafw_bid_confirmation" type="checkbox" value="yes" <?php checked( get_option( 'bafw_bid_confirmation', 'yes' ), 'yes' ); ?> />
+						<?php esc_html_e( 'Ask bidders to confirm the amount before a bid is placed', 'bidra-auctions-for-woocommerce' ); ?>
+					</label>
+					<p class="description"><?php esc_html_e( 'Prevents mistyped bids. The question appears inside the bid form, not in a browser pop-up.', 'bidra-auctions-for-woocommerce' ); ?></p>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Auction terms', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<?php
+					wp_dropdown_pages(
+						array(
+							'name'              => 'bafw_terms_page_id',
+							'id'                => 'bafw_terms_page_id',
+							'selected'          => absint( get_option( 'bafw_terms_page_id' ) ),
+							'show_option_none'  => esc_html__( '— No terms page —', 'bidra-auctions-for-woocommerce' ),
+							'option_none_value' => '0',
+						)
+					);
+					?>
+					<p class="description"><?php esc_html_e( 'When a page is selected, bidders must tick "I agree to the auction terms" before their first bid. The date of their consent is stored with their account.', 'bidra-auctions-for-woocommerce' ); ?></p>
 				</div>
 			</div>
 
@@ -171,6 +222,57 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 						<input name="bafw_countdown_in_loop" id="bafw_countdown_in_loop" type="checkbox" value="yes" <?php checked( get_option( 'bafw_countdown_in_loop' ), 'yes' ); ?> />
 						<?php esc_html_e( 'Show the countdown timer on shop and category pages', 'bidra-auctions-for-woocommerce' ); ?>
 					</label>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Badges in product lists', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<?php
+					$bafw_enabled_badges = get_option( 'bafw_loop_badges', array_keys( bafw_get_badge_types() ) );
+					$bafw_enabled_badges = is_array( $bafw_enabled_badges ) ? $bafw_enabled_badges : array();
+					?>
+					<?php foreach ( bafw_get_badge_types() as $bafw_badge_slug => $bafw_badge_label ) : ?>
+						<label for="bafw_loop_badge_<?php echo esc_attr( $bafw_badge_slug ); ?>" class="bafw-inline-checkbox">
+							<input name="bafw_loop_badges[]" id="bafw_loop_badge_<?php echo esc_attr( $bafw_badge_slug ); ?>" type="checkbox" value="<?php echo esc_attr( $bafw_badge_slug ); ?>" <?php checked( in_array( $bafw_badge_slug, $bafw_enabled_badges, true ) ); ?> />
+							<?php echo esc_html( $bafw_badge_label ); ?>
+						</label>
+					<?php endforeach; ?>
+					<p class="description"><?php esc_html_e( 'Badges shown on auctions in the shop, category pages and auction grids. Colours can be changed with CSS custom properties, for example --bafw-badge-live-bg.', 'bidra-auctions-for-woocommerce' ); ?></p>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Ending soon', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<input
+						name="bafw_ending_soon_minutes"
+						id="bafw_ending_soon_minutes"
+						type="number"
+						min="0"
+						step="1"
+						class="small-text"
+						value="<?php echo esc_attr( get_option( 'bafw_ending_soon_minutes', 60 ) ); ?>"
+					/>
+					<span><?php esc_html_e( 'minutes', 'bidra-auctions-for-woocommerce' ); ?></span>
+					<p class="description"><?php esc_html_e( 'In the last minutes of an auction the countdown turns red and the "Ending soon" badge is shown. Enter 0 to switch this off.', 'bidra-auctions-for-woocommerce' ); ?></p>
+				</div>
+			</div>
+
+			<div class="field-group">
+				<div class="field-label">
+					<strong><?php esc_html_e( 'Local time', 'bidra-auctions-for-woocommerce' ); ?></strong>
+				</div>
+				<div class="field">
+					<label for="bafw_local_time_enabled">
+						<input name="bafw_local_time_enabled" id="bafw_local_time_enabled" type="checkbox" value="yes" <?php checked( get_option( 'bafw_local_time_enabled', 'yes' ), 'yes' ); ?> />
+						<?php esc_html_e( 'Show auction times in the visitor\'s timezone and an "Add to calendar" link', 'bidra-auctions-for-woocommerce' ); ?>
+					</label>
+					<p class="description"><?php esc_html_e( 'The visitor\'s own time is only added when their timezone differs from the store\'s.', 'bidra-auctions-for-woocommerce' ); ?></p>
 				</div>
 			</div>
 
@@ -257,7 +359,23 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 						<li><code>[bafw_my_auctions]</code></li>
 						<li><code>[bafw_watchlist]</code></li>
 						<li><code>[bafw_recent_bids]</code></li>
+						<li><code>[bafw_auction_status_filter]</code></li>
 					</ul>
+					<p><?php esc_html_e( 'Prefer blocks? Search for "auction" in the block inserter.', 'bidra-auctions-for-woocommerce' ); ?></p>
+				</div>
+			</div>
+
+			<div class="bafw-sidebar">
+				<div class="bafw-sidebar__header">
+					<h2><?php esc_html_e( 'Setup wizard', 'bidra-auctions-for-woocommerce' ); ?></h2>
+				</div>
+				<div class="bafw-sidebar__body">
+					<p><?php esc_html_e( 'Create the auctions page, pick sensible defaults and add a sample auction.', 'bidra-auctions-for-woocommerce' ); ?></p>
+					<p>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=bafw-setup' ) ); ?>" class="button button-secondary">
+							<?php esc_html_e( 'Run the setup wizard', 'bidra-auctions-for-woocommerce' ); ?>
+						</a>
+					</p>
 				</div>
 			</div>
 

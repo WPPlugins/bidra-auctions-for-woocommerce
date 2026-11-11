@@ -120,12 +120,17 @@ class Admin {
 		$is_plugin_screen  = in_array( $screen_id, self::get_screen_ids(), true );
 		$is_product_screen = in_array( $screen_id, array( 'product', 'edit-product' ), true );
 
-		if ( ! $is_plugin_screen && ! $is_product_screen ) {
+		// The dashboard only needs the styles of the Auctions widget.
+		if ( ! $is_plugin_screen && ! $is_product_screen && 'dashboard' !== $screen_id ) {
 			return;
 		}
 
 		wp_enqueue_style( 'bafw-admin', BAFW_ASSETS_URL . 'css/admin.css', array(), BAFW_VERSION );
 		wp_style_add_data( 'bafw-admin', 'rtl', 'replace' );
+
+		if ( 'dashboard' === $screen_id ) {
+			return;
+		}
 
 		wp_enqueue_script( 'bafw-admin', BAFW_ASSETS_URL . 'js/admin.js', array( 'jquery' ), BAFW_VERSION, true );
 
@@ -134,6 +139,7 @@ class Admin {
 			'bafwAdmin',
 			array(
 				'confirmDeleteBid' => __( 'Are you sure you want to delete this bid? The auction will be recalculated from the remaining bids.', 'bidra-auctions-for-woocommerce' ),
+				'confirmRestart'   => __( 'Restart this auction? It starts again from now without bids, winner or order. The current bids are archived and no longer count.', 'bidra-auctions-for-woocommerce' ),
 			)
 		);
 	}

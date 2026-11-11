@@ -119,7 +119,52 @@ class AuctionProduct extends \WC_Product {
 	 * @return float Buy It Now price. Zero when Buy It Now is not offered.
 	 */
 	public function get_buy_now_price() {
-		return (float) wc_format_decimal( $this->get_meta( '_bafw_buy_now_price' ) );
+		$price = (float) wc_format_decimal( $this->get_meta( '_bafw_buy_now_price' ) );
+
+		/**
+		 * Filters the price an auction can be bought at instantly.
+		 *
+		 * Add-ons use this for auction types with a calculated instant price, such as
+		 * descending-price (Dutch) auctions.
+		 *
+		 * @since 1.3.0
+		 * @param float          $price   Buy It Now price. Zero when instant purchase is not offered.
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		return (float) apply_filters( 'bafw_buy_now_price', $price, $this );
+	}
+
+	/**
+	 * Get the listing number of the auction.
+	 *
+	 * The listing number goes up each time the auction is restarted or relisted. Bids are
+	 * stored with the listing they were placed in.
+	 *
+	 * @since 1.3.0
+	 * @return int Listing number. 0 for an auction that was never restarted.
+	 */
+	public function get_listing() {
+		return absint( $this->get_meta( '_bafw_listing' ) );
+	}
+
+	/**
+	 * Get the direction bids move in.
+	 *
+	 * `up` for a regular auction, where each bid must be higher than the last. Add-ons
+	 * return `down` for auction types where each bid must be lower (reverse auctions).
+	 *
+	 * @since 1.3.0
+	 * @return string `up` or `down`.
+	 */
+	public function get_bid_direction() {
+		/**
+		 * Filters the direction bids move in for an auction.
+		 *
+		 * @since 1.3.0
+		 * @param string         $direction `up` or `down`. Default `up`.
+		 * @param AuctionProduct $auction   Auction product object.
+		 */
+		return 'down' === apply_filters( 'bafw_bid_direction', 'up', $this ) ? 'down' : 'up';
 	}
 
 	/**
@@ -409,7 +454,16 @@ class AuctionProduct extends \WC_Product {
 	 * @return float Current bid, or the start price when no bid has been placed.
 	 */
 	public function get_auction_price() {
-		return $this->get_bid_count() > 0 ? $this->get_current_bid() : $this->get_start_price();
+		$price = $this->get_bid_count() > 0 ? $this->get_current_bid() : $this->get_start_price();
+
+		/**
+		 * Filters the amount shown (and stored as the WooCommerce price) for an auction.
+		 *
+		 * @since 1.3.0
+		 * @param float          $price   Current bid, or the start price without bids.
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		return (float) apply_filters( 'bafw_auction_price', $price, $this );
 	}
 
 	/**
@@ -433,7 +487,16 @@ class AuctionProduct extends \WC_Product {
 			return true;
 		}
 
-		return $this->get_bid_count() > 0 && $this->get_current_bid() >= $this->get_reserve_price();
+		$met = $this->get_bid_count() > 0 && $this->get_current_bid() >= $this->get_reserve_price();
+
+		/**
+		 * Filters whether the reserve price of an auction has been met.
+		 *
+		 * @since 1.3.0
+		 * @param bool           $met     Whether the reserve has been met.
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		return (bool) apply_filters( 'bafw_is_reserve_met', $met, $this );
 	}
 
 	/**
@@ -461,7 +524,8 @@ class AuctionProduct extends \WC_Product {
 			return false;
 		}
 
-		if ( $this->get_current_bid() >= $this->get_buy_now_price() ) {
+		// Once bidding passes the Buy It Now price there is nothing left to skip.
+		if ( 'up' === $this->get_bid_direction() && $this->get_current_bid() >= $this->get_buy_now_price() ) {
 			return false;
 		}
 
@@ -528,6 +592,16 @@ class AuctionProduct extends \WC_Product {
 		}
 
 		return in_array( $user_id, $this->get_watchers(), true );
+	}
+
+	/**
+	 * Get the number of users watching this auction.
+	 *
+	 * @since 1.3.0
+	 * @return int Number of watchers.
+	 */
+	public function get_watcher_count() {
+		return count( array_unique( array_filter( $this->get_watchers() ) ) );
 	}
 
 	/*
@@ -900,6 +974,10 @@ class AuctionProduct extends \WC_Product {
 		 * @param string         $price_html Price HTML.
 		 * @param AuctionProduct $auction    Auction product object.
 		 */
-		return apply_filters( 'bafw_price_html', $price_html, $this );
+		$price_html = apply_filters( 'bafw_price_html', $price_html, $this );
+
+		// The wrapper lets live updates refresh every copy of the price on the page,
+		// including the one WooCommerce prints under the product title.
+		return '<span class="bafw-price" data-bafw-price="' . esc_attr( $this->get_id() ) . '">' . $price_html . '</span>';
 	}
 }

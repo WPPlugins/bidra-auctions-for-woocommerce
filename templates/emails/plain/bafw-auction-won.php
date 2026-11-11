@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.1.0
+ * @version 1.3.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Winning bid.
@@ -26,6 +26,9 @@ printf(
 );
 
 echo "\n\n";
+
+/** This action is documented in templates/emails/bafw-auction-won.php */
+do_action( 'bafw_email_auction_details', $auction, $email, true );
 
 echo esc_html__( 'Complete your purchase to secure the item:', 'bidra-auctions-for-woocommerce' ) . "\n";
 echo esc_url( $auction->add_to_cart_url() ) . "\n\n";

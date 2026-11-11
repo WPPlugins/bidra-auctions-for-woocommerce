@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.2.0\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-10T11:46:38+00:00\n"
+"POT-Creation-Date: 2026-11-11T16:54:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
@@ -17,6 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: bidra-auctions-for-woocommerce.php
 #: includes/Plugin.php:237
+#: includes/Privacy.php:89
 msgid "Bidra Auctions for WooCommerce"
 msgstr ""
 
@@ -40,46 +41,72 @@ msgstr ""
 msgid "https://beautifulplugins.com"
 msgstr ""
 
-#: includes/Admin/Actions.php:44
-#: includes/Admin/Actions.php:123
-#: includes/Admin/Actions.php:225
+#: includes/Admin/Actions.php:43
+#: includes/Admin/Actions.php:140
+#: includes/Admin/Actions.php:248
+#: includes/Admin/SetupWizard.php:148
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/Admin/Actions.php:91
+#: includes/Admin/Actions.php:108
 msgid "Settings saved successfully."
 msgstr ""
 
 #. translators: %s: number of deleted bids.
-#: includes/Admin/Actions.php:170
+#: includes/Admin/Actions.php:187
 #, php-format
 msgid "%s bid deleted."
 msgid_plural "%s bids deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Actions.php:237
+#: includes/Admin/Actions.php:260
 msgid "The auction has ended and the highest bidder has won."
 msgstr ""
 
-#: includes/Admin/Actions.php:238
+#: includes/Admin/Actions.php:261
 msgid "The auction has ended without a winner."
 msgstr ""
 
-#: includes/Admin/Actions.php:244
+#: includes/Admin/Actions.php:267
 msgid "The auction has been closed and marked as sold."
 msgstr ""
 
-#: includes/Admin/Actions.php:246
+#. translators: 1: the time added, 2: the new end date.
+#: includes/Admin/Actions.php:278
+#, php-format
+msgid "The auction has been extended by %1$s. It now ends on %2$s."
+msgstr ""
+
+#: includes/Admin/Actions.php:285
+msgid "Only an auction that is still open can be extended."
+msgstr ""
+
+#. translators: %s: the new end date.
+#: includes/Admin/Actions.php:292
+#, php-format
+msgid "The auction has been restarted without bids and now ends on %s. Its earlier bids are kept under \"Previous listing\" in the Bids tab."
+msgstr ""
+
+#: includes/Admin/Actions.php:298
+msgid "An auction that has been paid for cannot be restarted."
+msgstr ""
+
+#: includes/Admin/Actions.php:301
 msgid "This auction has already closed."
 msgstr ""
 
 #: includes/Admin/Admin.php:35
 #: includes/Admin/Admin.php:36
+#: includes/Admin/DashboardWidget.php:38
+#: includes/Admin/SetupWizard.php:202
+#: includes/Admin/SiteHealth.php:79
 #: includes/Admin/views/page.php:16
+#: includes/Blocks.php:415
 #: includes/Frontend/MyAccount.php:78
 #: includes/Frontend/MyAccount.php:83
 #: includes/Frontend/MyAccount.php:110
+#: includes/Privacy.php:83
 msgid "Auctions"
 msgstr ""
 
@@ -93,28 +120,60 @@ msgstr ""
 
 #: includes/Admin/Admin.php:89
 #: includes/Plugin.php:191
+#: assets/js/blocks.js:1
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/Admin.php:136
+#: includes/Admin/Admin.php:141
 msgid "Are you sure you want to delete this bid? The auction will be recalculated from the remaining bids."
 msgstr ""
 
-#: includes/Admin/Admin.php:149
+#: includes/Admin/Admin.php:142
+msgid "Restart this auction? It starts again from now without bids, winner or order. The current bids are archived and no longer count."
+msgstr ""
+
+#: includes/Admin/Admin.php:155
+#: includes/Admin/SetupWizard.php:125
 msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/Admin/DashboardWidget.php:159
+#: includes/Blocks.php:432
+#: assets/js/blocks.js:1
+msgid "Live auctions"
+msgstr ""
+
+#: includes/Admin/DashboardWidget.php:163
+msgid "Ending within 24 hours"
+msgstr ""
+
+#: includes/Admin/DashboardWidget.php:167
+#: includes/Admin/ListTables/WinnersTable.php:215
+#: templates/myaccount/auctions.php:124
+msgid "Awaiting payment"
+msgstr ""
+
+#: includes/Admin/DashboardWidget.php:183
+msgid "View bids"
+msgstr ""
+
+#: includes/Admin/DashboardWidget.php:185
+msgid "Add an auction"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:45
 #: includes/Admin/ListTables/WinnersTable.php:42
 #: includes/Admin/ProductData.php:39
-#: includes/Admin/Products.php:80
-#: includes/Admin/Products.php:85
+#: includes/Admin/Products.php:101
+#: includes/Admin/Products.php:106
 #: includes/compat/dokan/Dokan.php:163
 #: includes/compat/wcfm-marketplace/WcfmMarketplace.php:110
+#: includes/ImportExport.php:141
+#: includes/Privacy.php:133
+#: includes/Privacy.php:160
 #: includes/ProductType.php:82
-#: templates/loop/auction-badge.php:27
-#: templates/myaccount/auctions.php:61
-#: templates/myaccount/auctions.php:71
+#: templates/myaccount/auctions.php:81
+#: templates/myaccount/auctions.php:108
 #: templates/shortcodes/recent-bids.php:28
 #: templates/shortcodes/recent-bids.php:44
 msgid "Auction"
@@ -123,44 +182,50 @@ msgstr ""
 #: includes/Admin/ListTables/BidsTable.php:46
 #: templates/shortcodes/recent-bids.php:29
 #: templates/shortcodes/recent-bids.php:49
-#: templates/single-product/tabs/auction-history.php:46
-#: templates/single-product/tabs/auction-history.php:54
+#: templates/single-product/tabs/auction-history.php:47
+#: templates/single-product/tabs/auction-history.php:55
 msgid "Bidder"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:47
+#: includes/Privacy.php:137
 #: templates/shortcodes/recent-bids.php:30
 #: templates/shortcodes/recent-bids.php:52
-#: templates/single-product/tabs/auction-history.php:47
-#: templates/single-product/tabs/auction-history.php:60
+#: templates/single-product/tabs/auction-history.php:48
+#: templates/single-product/tabs/auction-history.php:67
 msgid "Bid"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:48
+#: includes/Privacy.php:141
 #: templates/shortcodes/recent-bids.php:31
 #: templates/shortcodes/recent-bids.php:55
-#: templates/single-product/tabs/auction-history.php:48
-#: templates/single-product/tabs/auction-history.php:63
+#: templates/single-product/tabs/auction-history.php:49
+#: templates/single-product/tabs/auction-history.php:70
 msgid "Date"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:73
-#: includes/Admin/ListTables/BidsTable.php:169
+#: includes/Admin/ListTables/BidsTable.php:176
 msgid "Delete"
 msgstr ""
 
 #. translators: %d: auction ID.
-#: includes/Admin/ListTables/BidsTable.php:139
+#: includes/Admin/ListTables/BidsTable.php:141
 #, php-format
 msgid "Deleted auction (#%d)"
 msgstr ""
 
-#: includes/Admin/ListTables/BidsTable.php:188
+#: includes/Admin/ListTables/BidsTable.php:155
+msgid "Previous listing"
+msgstr ""
+
+#: includes/Admin/ListTables/BidsTable.php:195
 #: includes/Admin/ListTables/WinnersTable.php:143
 msgid "Deleted user"
 msgstr ""
 
-#: includes/Admin/ListTables/BidsTable.php:230
+#: includes/Admin/ListTables/BidsTable.php:237
 #: templates/shortcodes/recent-bids.php:19
 msgid "No bids have been placed yet."
 msgstr ""
@@ -174,13 +239,16 @@ msgid "Winning bid"
 msgstr ""
 
 #: includes/Admin/ListTables/WinnersTable.php:45
-#: includes/functions.php:237
-#: templates/loop/auction-badge.php:21
-#: templates/myaccount/auctions.php:84
+#: includes/functions.php:238
+#: includes/functions.php:678
+#: includes/functions.php:1045
+#: templates/myaccount/auctions.php:93
+#: templates/myaccount/auctions.php:129
 msgid "Ended"
 msgstr ""
 
 #: includes/Admin/ListTables/WinnersTable.php:46
+#: assets/js/blocks.js:1
 msgid "Order"
 msgstr ""
 
@@ -198,11 +266,8 @@ msgid "Guest"
 msgstr ""
 
 #: includes/Admin/ListTables/WinnersTable.php:214
+#: templates/myaccount/auctions.php:123
 msgid "Paid"
-msgstr ""
-
-#: includes/Admin/ListTables/WinnersTable.php:215
-msgid "Awaiting payment"
 msgstr ""
 
 #: includes/Admin/ListTables/WinnersTable.php:226
@@ -234,7 +299,7 @@ msgid "Dismiss (Never Show Again)"
 msgstr ""
 
 #: includes/Admin/Notices.php:295
-#: includes/Frontend/Frontend.php:111
+#: includes/Frontend/Frontend.php:128
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -317,8 +382,8 @@ msgid "Dates use the site timezone (%s)."
 msgstr ""
 
 #: includes/Admin/ProductData.php:186
-#: templates/myaccount/auctions.php:62
-#: templates/myaccount/auctions.php:76
+#: templates/myaccount/auctions.php:86
+#: templates/myaccount/auctions.php:113
 msgid "Current bid"
 msgstr ""
 
@@ -337,12 +402,12 @@ msgid "Close auction"
 msgstr ""
 
 #: includes/Admin/ProductData.php:217
-#: includes/Admin/Products.php:52
+#: includes/Admin/Products.php:65
 msgid "End auction now"
 msgstr ""
 
 #: includes/Admin/ProductData.php:221
-#: includes/Admin/Products.php:59
+#: includes/Admin/Products.php:80
 msgid "Mark as sold"
 msgstr ""
 
@@ -350,34 +415,237 @@ msgstr ""
 msgid "End auction now closes bidding immediately and the highest bidder wins if the reserve is met. Mark as sold closes the auction as sold outside the store and takes it out of stock. Unsaved changes on this page are discarded."
 msgstr ""
 
-#: includes/Admin/Products.php:115
+#: includes/Admin/ProductData.php:233
+msgid "Extend auction"
+msgstr ""
+
+#: includes/Admin/ProductData.php:241
+msgid "Extend"
+msgstr ""
+
+#: includes/Admin/ProductData.php:243
+msgid "Adds the selected time to the end of the auction. Bids are kept. Unsaved changes on this page are discarded."
+msgstr ""
+
+#: includes/Admin/ProductData.php:248
+#: includes/Admin/Products.php:53
+msgid "Restart auction"
+msgstr ""
+
+#: includes/Admin/ProductData.php:250
+msgid "Restart without bids"
+msgstr ""
+
+#: includes/Admin/ProductData.php:253
+msgid "Starts the auction again from now, for the same length of time, without bids, winner or order. The current bids are archived as a previous listing and stay visible in the Bids tab. Unsaved changes on this page are discarded."
+msgstr ""
+
+#: includes/Admin/ProductData.php:349
+msgid "1 hour"
+msgstr ""
+
+#: includes/Admin/ProductData.php:350
+msgid "6 hours"
+msgstr ""
+
+#: includes/Admin/ProductData.php:351
+msgid "1 day"
+msgstr ""
+
+#: includes/Admin/ProductData.php:352
+msgid "3 days"
+msgstr ""
+
+#: includes/Admin/ProductData.php:353
+msgid "7 days"
+msgstr ""
+
+#: includes/Admin/Products.php:72
+msgid "Extend 1 day"
+msgstr ""
+
+#: includes/Admin/Products.php:136
 #: includes/functions.php:91
-#: templates/loop/auction-badge.php:20
+#: includes/functions.php:679
 msgid "Sold"
 msgstr ""
 
-#: includes/Admin/Products.php:116
+#: includes/Admin/Products.php:137
 msgid "Did not sell"
 msgstr ""
 
-#: includes/Admin/Products.php:119
+#: includes/Admin/Products.php:140
 #: includes/functions.php:89
 msgid "Scheduled"
 msgstr ""
 
-#: includes/Admin/Products.php:122
+#: includes/Admin/Products.php:143
 #: includes/functions.php:88
+#: templates/myaccount/auctions.php:133
 msgid "Running"
 msgstr ""
 
 #. translators: 1: current bid, 2: number of bids.
-#: includes/Admin/Products.php:136
+#: includes/Admin/Products.php:157
 #, php-format
 msgid "%1$s from %2$s bids"
 msgstr ""
 
-#: includes/Admin/Products.php:164
+#: includes/Admin/Products.php:185
 msgid "Filter by auction status"
+msgstr ""
+
+#: includes/Admin/SetupWizard.php:53
+#: includes/Admin/SetupWizard.php:54
+msgid "Auctions setup"
+msgstr ""
+
+#: includes/Admin/SetupWizard.php:226
+msgid "Sample auction"
+msgstr ""
+
+#: includes/Admin/SetupWizard.php:229
+msgid "This is a sample auction. Edit the title, description, images and the Auction tab, then publish it."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:40
+msgid "Auction scheduler"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:45
+msgid "Auction timezone"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:50
+#: includes/Admin/views/settings.php:23
+msgid "Auctions page"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:55
+msgid "Auction live updates"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:101
+msgid "The auction scheduler is not scheduled"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:102
+msgid "The event that opens and closes auctions is missing. It is normally re-created on the next page load. If this message stays, another plugin may be removing scheduled events."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:111
+msgid "The auction scheduler is running late"
+msgstr ""
+
+#. translators: %s: how late the scheduled event is.
+#: includes/Admin/SiteHealth.php:114
+#, php-format
+msgid "The event that opens and closes auctions was due %s ago. Auctions still close when someone views them, but closing emails are late. Make sure WP-Cron runs: if DISABLE_WP_CRON is set, a server cron job must call wp-cron.php every minute."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:124
+msgid "The auction scheduler is running from a server cron job"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:125
+msgid "WP-Cron is triggered by your server. For auctions to close on the minute, the cron job should call wp-cron.php every minute."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:132
+msgid "The auction scheduler is running"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:133
+msgid "Auctions open and close on time. On a site with few visitors, a server cron job that calls wp-cron.php every minute makes this exact."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:148
+msgid "Auction dates use a named timezone"
+msgstr ""
+
+#. translators: %s: timezone name.
+#: includes/Admin/SiteHealth.php:151
+#, php-format
+msgid "Auction start and end dates are in the %s timezone and follow daylight saving time."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:160
+msgid "Choose a city as the site timezone"
+msgstr ""
+
+#. translators: %s: UTC offset, e.g. +06:00.
+#: includes/Admin/SiteHealth.php:163
+#, php-format
+msgid "The site uses a fixed UTC offset (%s) instead of a city. A fixed offset does not follow daylight saving time, so auction end times can be an hour off for part of the year. Pick a city near you in Settings → General."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:166
+msgid "Open the general settings"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:183
+msgid "The store has an auctions page"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:184
+msgid "Shoppers have one place to browse every auction."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:191
+msgid "Create a page that lists your auctions"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:192
+msgid "No published auctions page is selected. A page with the Auction grid block (or the [bafw_auctions] shortcode) gives shoppers one place to browse every auction."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:193
+#: includes/Admin/views/settings.php:376
+msgid "Run the setup wizard"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:208
+msgid "Live bid updates are switched off"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:209
+msgid "Shoppers see new bids when they reload the page. You can switch live updates on in WooCommerce → Auctions → Settings."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:231
+msgid "Live bid updates could not be checked"
+msgstr ""
+
+#. translators: %s: error message.
+#: includes/Admin/SiteHealth.php:234
+#, php-format
+msgid "The site could not send a test request to itself (%s). This does not mean live updates are broken for shoppers, only that this check could not run."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:246
+msgid "Live bid updates are blocked"
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/Admin/SiteHealth.php:249
+#, php-format
+msgid "A test request to admin-ajax.php did not get a valid answer (HTTP %d). A security plugin, firewall or server rule may be blocking it. Shoppers will not see new bids until they reload the page."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:263
+msgid "Live bid updates are being cached"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:264
+msgid "Two test requests to admin-ajax.php got the same answer, so a page cache or CDN is caching it. Shoppers would see old bids. Exclude /wp-admin/admin-ajax.php (POST requests) from your cache."
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:271
+msgid "Live bid updates reach the server"
+msgstr ""
+
+#: includes/Admin/SiteHealth.php:272
+msgid "The live refresh endpoint answers and is not cached, so shoppers see new bids without reloading."
 msgstr ""
 
 #: includes/Admin/views/bids.php:20
@@ -406,10 +674,6 @@ msgstr ""
 msgid "Control where auctions appear in your store."
 msgstr ""
 
-#: includes/Admin/views/settings.php:23
-msgid "Auctions page"
-msgstr ""
-
 #: includes/Admin/views/settings.php:32
 msgid "— Select a page —"
 msgstr ""
@@ -421,6 +685,7 @@ msgid "The page that lists your auctions. Add the %s shortcode to that page to d
 msgstr ""
 
 #: includes/Admin/views/settings.php:51
+#: assets/js/blocks.js:1
 msgid "Finished auctions"
 msgstr ""
 
@@ -509,169 +774,370 @@ msgid "Names are shown as the first and last character only, for example B******
 msgstr ""
 
 #: includes/Admin/views/settings.php:150
-#: includes/functions.php:213
+#: includes/functions.php:212
 msgid "Watchlist"
 msgstr ""
 
 #: includes/Admin/views/settings.php:155
+#: includes/Admin/views/setup.php:92
 msgid "Let customers save auctions to a watchlist"
 msgstr ""
 
-#: includes/Admin/views/settings.php:161
-msgid "Display"
-msgstr ""
-
-#: includes/Admin/views/settings.php:162
-msgid "How auctions behave on the storefront."
+#: includes/Admin/views/settings.php:160
+msgid "Show how many people are watching on the auction page"
 msgstr ""
 
 #: includes/Admin/views/settings.php:167
-msgid "Countdown in product lists"
+msgid "Quick bids"
 msgstr ""
 
 #: includes/Admin/views/settings.php:172
+msgid "Show quick-bid buttons under the bid field"
+msgstr ""
+
+#: includes/Admin/views/settings.php:174
+msgid "One-click amounts for the next bid, one increment further and four increments further."
+msgstr ""
+
+#: includes/Admin/views/settings.php:180
+msgid "Bid confirmation"
+msgstr ""
+
+#: includes/Admin/views/settings.php:185
+#: includes/Admin/views/setup.php:86
+msgid "Ask bidders to confirm the amount before a bid is placed"
+msgstr ""
+
+#: includes/Admin/views/settings.php:187
+msgid "Prevents mistyped bids. The question appears inside the bid form, not in a browser pop-up."
+msgstr ""
+
+#: includes/Admin/views/settings.php:193
+#: includes/Privacy.php:176
+msgid "Auction terms"
+msgstr ""
+
+#: includes/Admin/views/settings.php:202
+msgid "— No terms page —"
+msgstr ""
+
+#: includes/Admin/views/settings.php:207
+msgid "When a page is selected, bidders must tick \"I agree to the auction terms\" before their first bid. The date of their consent is stored with their account."
+msgstr ""
+
+#: includes/Admin/views/settings.php:212
+msgid "Display"
+msgstr ""
+
+#: includes/Admin/views/settings.php:213
+msgid "How auctions behave on the storefront."
+msgstr ""
+
+#: includes/Admin/views/settings.php:218
+msgid "Countdown in product lists"
+msgstr ""
+
+#: includes/Admin/views/settings.php:223
 msgid "Show the countdown timer on shop and category pages"
 msgstr ""
 
-#: includes/Admin/views/settings.php:179
-msgid "Live bid updates"
+#: includes/Admin/views/settings.php:230
+msgid "Badges in product lists"
 msgstr ""
 
-#: includes/Admin/views/settings.php:184
-msgid "Refresh the current bid without reloading the page"
+#: includes/Admin/views/settings.php:243
+msgid "Badges shown on auctions in the shop, category pages and auction grids. Colours can be changed with CSS custom properties, for example --bafw-badge-live-bg."
 msgstr ""
 
-#: includes/Admin/views/settings.php:186
-msgid "Updates pause automatically while the browser tab is in the background. Disable this on very busy stores to reduce server load."
+#: includes/Admin/views/settings.php:249
+#: includes/Blocks.php:429
+#: includes/Blocks.php:448
+#: includes/functions.php:677
+#: assets/js/blocks.js:1
+msgid "Ending soon"
 msgstr ""
 
-#: includes/Admin/views/settings.php:192
-msgid "Update interval"
+#: includes/Admin/views/settings.php:261
+msgid "minutes"
 msgstr ""
 
-#: includes/Admin/views/settings.php:204
-msgid "seconds"
+#: includes/Admin/views/settings.php:262
+msgid "In the last minutes of an auction the countdown turns red and the \"Ending soon\" badge is shown. Enter 0 to switch this off."
 msgstr ""
 
-#: includes/Admin/views/settings.php:205
-msgid "How often the browser checks for a new bid. Longer intervals mean less load on your server. Minimum 5 seconds."
+#: includes/Admin/views/settings.php:268
+msgid "Local time"
 msgstr ""
 
-#: includes/Admin/views/settings.php:210
-msgid "Advanced"
+#: includes/Admin/views/settings.php:273
+msgid "Show auction times in the visitor's timezone and an \"Add to calendar\" link"
 msgstr ""
 
-#: includes/Admin/views/settings.php:215
-msgid "Remove data on uninstall"
-msgstr ""
-
-#: includes/Admin/views/settings.php:220
-msgid "Delete all auction data when the plugin is deleted"
-msgstr ""
-
-#: includes/Admin/views/settings.php:222
-msgid "This removes the bid history, the auction settings and the auction product data. It cannot be undone."
-msgstr ""
-
-#: includes/Admin/views/settings.php:237
-msgid "Save changes"
-msgstr ""
-
-#: includes/Admin/views/settings.php:248
-msgid "Shortcodes"
-msgstr ""
-
-#: includes/Admin/views/settings.php:251
-msgid "Drop these into any page or post:"
-msgstr ""
-
-#: includes/Admin/views/settings.php:266
-msgid "Support"
-msgstr ""
-
-#: includes/Admin/views/settings.php:269
-msgid "Need a hand setting up your first auction?"
-msgstr ""
-
-#: includes/Admin/views/settings.php:272
-msgid "Contact support"
+#: includes/Admin/views/settings.php:275
+msgid "The visitor's own time is only added when their timezone differs from the store's."
 msgstr ""
 
 #: includes/Admin/views/settings.php:281
-#: includes/Admin/views/settings.php:296
-msgid "Upgrade to Pro"
-msgstr ""
-
-#: includes/Admin/views/settings.php:284
-msgid "Unlock the auction types and automation that serious sellers rely on:"
+msgid "Live bid updates"
 msgstr ""
 
 #: includes/Admin/views/settings.php:286
-msgid "Proxy (automatic) bidding"
-msgstr ""
-
-#: includes/Admin/views/settings.php:287
-msgid "Sealed-bid auctions"
+msgid "Refresh the current bid without reloading the page"
 msgstr ""
 
 #: includes/Admin/views/settings.php:288
+msgid "Updates pause automatically while the browser tab is in the background. Disable this on very busy stores to reduce server load."
+msgstr ""
+
+#: includes/Admin/views/settings.php:294
+msgid "Update interval"
+msgstr ""
+
+#: includes/Admin/views/settings.php:306
+msgid "seconds"
+msgstr ""
+
+#: includes/Admin/views/settings.php:307
+msgid "How often the browser checks for a new bid. Longer intervals mean less load on your server. Minimum 5 seconds."
+msgstr ""
+
+#: includes/Admin/views/settings.php:312
+msgid "Advanced"
+msgstr ""
+
+#: includes/Admin/views/settings.php:317
+msgid "Remove data on uninstall"
+msgstr ""
+
+#: includes/Admin/views/settings.php:322
+msgid "Delete all auction data when the plugin is deleted"
+msgstr ""
+
+#: includes/Admin/views/settings.php:324
+msgid "This removes the bid history, the auction settings and the auction product data. It cannot be undone."
+msgstr ""
+
+#: includes/Admin/views/settings.php:339
+msgid "Save changes"
+msgstr ""
+
+#: includes/Admin/views/settings.php:350
+msgid "Shortcodes"
+msgstr ""
+
+#: includes/Admin/views/settings.php:353
+msgid "Drop these into any page or post:"
+msgstr ""
+
+#: includes/Admin/views/settings.php:364
+msgid "Prefer blocks? Search for \"auction\" in the block inserter."
+msgstr ""
+
+#: includes/Admin/views/settings.php:370
+msgid "Setup wizard"
+msgstr ""
+
+#: includes/Admin/views/settings.php:373
+msgid "Create the auctions page, pick sensible defaults and add a sample auction."
+msgstr ""
+
+#: includes/Admin/views/settings.php:384
+msgid "Support"
+msgstr ""
+
+#: includes/Admin/views/settings.php:387
+msgid "Need a hand setting up your first auction?"
+msgstr ""
+
+#: includes/Admin/views/settings.php:390
+msgid "Contact support"
+msgstr ""
+
+#: includes/Admin/views/settings.php:399
+#: includes/Admin/views/settings.php:414
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/Admin/views/settings.php:402
+msgid "Unlock the auction types and automation that serious sellers rely on:"
+msgstr ""
+
+#: includes/Admin/views/settings.php:404
+msgid "Proxy (automatic) bidding"
+msgstr ""
+
+#: includes/Admin/views/settings.php:405
+msgid "Sealed-bid auctions"
+msgstr ""
+
+#: includes/Admin/views/settings.php:406
 msgid "Anti-sniping auto-extend"
 msgstr ""
 
-#: includes/Admin/views/settings.php:289
+#: includes/Admin/views/settings.php:407
 msgid "Automatic relisting"
 msgstr ""
 
-#: includes/Admin/views/settings.php:290
+#: includes/Admin/views/settings.php:408
 msgid "Payment deadlines and second-chance offers"
 msgstr ""
 
-#: includes/Admin/views/settings.php:291
+#: includes/Admin/views/settings.php:409
 msgid "Closing soon and payment reminder emails"
 msgstr ""
 
-#: includes/Admin/views/settings.php:292
+#: includes/Admin/views/settings.php:410
 msgid "Auction reports and CSV export"
+msgstr ""
+
+#: includes/Admin/views/setup.php:17
+msgid "Set up your auctions"
+msgstr ""
+
+#: includes/Admin/views/setup.php:22
+msgid "You are ready to run auctions"
+msgstr ""
+
+#: includes/Admin/views/setup.php:26
+msgid "The Auctions page is ready."
+msgstr ""
+
+#: includes/Admin/views/setup.php:27
+#: includes/Admin/views/setup.php:64
+msgid "View page"
+msgstr ""
+
+#: includes/Admin/views/setup.php:29
+msgid "Edit page"
+msgstr ""
+
+#: includes/Admin/views/setup.php:34
+msgid "A sample auction was saved as a draft."
+msgstr ""
+
+#: includes/Admin/views/setup.php:35
+msgid "Open the sample auction"
+msgstr ""
+
+#: includes/Admin/views/setup.php:38
+msgid "Your settings were saved."
+msgstr ""
+
+#: includes/Admin/views/setup.php:41
+msgid "Create an auction"
+msgstr ""
+
+#: includes/Admin/views/setup.php:42
+msgid "All auction settings"
+msgstr ""
+
+#: includes/Admin/views/setup.php:44
+msgid "To create an auction, add a product and choose \"Auction\" as the product type. The start price, bid increment and end date are in the Auction tab."
+msgstr ""
+
+#: includes/Admin/views/setup.php:49
+msgid "Three quick choices and you are done. Everything here is optional and can be changed later in WooCommerce → Auctions → Settings."
+msgstr ""
+
+#: includes/Admin/views/setup.php:54
+msgid "1. Auctions page"
+msgstr ""
+
+#. translators: %s: page title.
+#: includes/Admin/views/setup.php:60
+#, php-format
+msgid "Your auctions page is \"%s\"."
+msgstr ""
+
+#: includes/Admin/views/setup.php:69
+msgid "Create an \"Auctions\" page that lists the live auctions"
+msgstr ""
+
+#: includes/Admin/views/setup.php:71
+msgid "The page is published with an auction grid and a Live / Upcoming / Ended filter. Add it to your menu when you are ready."
+msgstr ""
+
+#: includes/Admin/views/setup.php:76
+msgid "2. Storefront"
+msgstr ""
+
+#: includes/Admin/views/setup.php:80
+msgid "Show new bids live, without reloading the page"
+msgstr ""
+
+#: includes/Admin/views/setup.php:98
+msgid "Show auctions that have not started yet in the shop"
+msgstr ""
+
+#: includes/Admin/views/setup.php:104
+msgid "Keep finished auctions visible in the shop"
+msgstr ""
+
+#: includes/Admin/views/setup.php:110
+msgid "3. Sample auction"
+msgstr ""
+
+#: includes/Admin/views/setup.php:113
+msgid "Add a sample auction as a draft"
+msgstr ""
+
+#: includes/Admin/views/setup.php:115
+msgid "A draft product with the auction fields filled in, so you can see how an auction is set up. It is not visible to customers until you publish it."
+msgstr ""
+
+#: includes/Admin/views/setup.php:119
+msgid "Finish setup"
+msgstr ""
+
+#: includes/Admin/views/setup.php:120
+msgid "Skip for now"
 msgstr ""
 
 #: includes/Admin/views/winners.php:15
 msgid "Auctions that closed with a winning bidder, and whether the winner has paid."
 msgstr ""
 
-#: includes/Ajax.php:41
+#: includes/Ajax.php:59
 msgid "Watchlists are disabled."
 msgstr ""
 
-#: includes/Ajax.php:47
+#: includes/Ajax.php:65
 msgid "You must be logged in to use the watchlist."
 msgstr ""
 
-#: includes/Ajax.php:54
-#: includes/Bidding.php:295
+#: includes/Ajax.php:72
+#: includes/Bidding.php:337
 msgid "This item is not an auction."
 msgstr ""
 
-#: includes/Ajax.php:60
+#: includes/Ajax.php:78
 msgid "Removed from your watchlist."
 msgstr ""
 
-#: includes/Ajax.php:64
+#: includes/Ajax.php:82
 msgid "Added to your watchlist."
 msgstr ""
 
-#: includes/Ajax.php:82
+#: includes/Ajax.php:100
 #: templates/single-product/auction-watchlist.php:31
 msgid "Remove from watchlist"
 msgstr ""
 
-#: includes/Ajax.php:83
+#: includes/Ajax.php:101
 #: templates/single-product/auction-watchlist.php:32
 msgid "Add to watchlist"
 msgstr ""
 
-#: includes/Ajax.php:106
+#: includes/Ajax.php:124
 msgid "No auctions were requested."
 msgstr ""
+
+#: includes/Ajax.php:146
+#: templates/single-product/auction-bid-form.php:42
+msgid "bid placed"
+msgid_plural "bids placed"
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/AuctionData.php:84
 msgid "This product is not an auction."
@@ -697,62 +1163,192 @@ msgstr ""
 msgid "Auction: the Buy It Now price cannot be lower than the start price."
 msgstr ""
 
-#: includes/Bidding.php:40
+#: includes/Bidding.php:79
 msgid "The bid could not be verified. Please reload the page and try again."
 msgstr ""
 
 #. translators: %s: the bid amount.
-#: includes/Bidding.php:63
+#: includes/Bidding.php:102
 #, php-format
 msgid "Your bid of %s has been placed. Good luck!"
 msgstr ""
 
-#: includes/Bidding.php:99
+#: includes/Bidding.php:138
 msgid "Another bid is being processed for this auction. Please try again in a moment."
 msgstr ""
 
-#: includes/Bidding.php:143
+#: includes/Bidding.php:182
 msgid "Your bid could not be saved. Please try again."
 msgstr ""
 
-#: includes/Bidding.php:302
+#: includes/Bidding.php:344
 msgid "You must be logged in to place a bid."
 msgstr ""
 
-#: includes/Bidding.php:309
+#: includes/Bidding.php:351
 msgid "This auction has not started yet."
 msgstr ""
 
-#: includes/Bidding.php:316
+#: includes/Bidding.php:358
 msgid "This auction has already finished."
 msgstr ""
 
-#: includes/Bidding.php:323
+#: includes/Bidding.php:365
 msgid "This auction is out of stock and no longer accepts bids."
 msgstr ""
 
-#: includes/Bidding.php:330
+#: includes/Bidding.php:372
 msgid "Please enter a bid greater than zero."
 msgstr ""
 
 #. translators: %s: the maximum allowed bid.
-#: includes/Bidding.php:341
+#: includes/Bidding.php:383
 #, php-format
 msgid "A single bid cannot be higher than %s."
 msgstr ""
 
 #. translators: %s: the minimum acceptable bid.
-#: includes/Bidding.php:354
+#: includes/Bidding.php:412
 #, php-format
 msgid "Your bid is too low. The minimum bid for this auction is %s."
 msgstr ""
 
-#: includes/Bidding.php:363
+#: includes/Bidding.php:428
+msgid "This bid amount is not accepted."
+msgstr ""
+
+#: includes/Bidding.php:434
+msgid "Please accept the auction terms before placing your first bid."
+msgstr ""
+
+#: includes/Bidding.php:454
+msgid "You are bidding too quickly. Please wait a moment and try again."
+msgstr ""
+
+#: includes/Bidding.php:461
 msgid "You are already the highest bidder on this auction."
 msgstr ""
 
-#: includes/Bidding.php:382
+#: includes/Bidding.php:480
 msgid "You cannot bid on your own auction."
+msgstr ""
+
+#: includes/Blocks.php:39
+#: assets/js/blocks.js:1
+msgid "Auction grid"
+msgstr ""
+
+#: includes/Blocks.php:40
+#: assets/js/blocks.js:1
+msgid "A grid of live, ending soon, upcoming or finished auctions."
+msgstr ""
+
+#: includes/Blocks.php:73
+#: assets/js/blocks.js:1
+msgid "Auction countdown"
+msgstr ""
+
+#: includes/Blocks.php:74
+#: assets/js/blocks.js:1
+msgid "The countdown of one auction, or of the auction being viewed."
+msgstr ""
+
+#: includes/Blocks.php:84
+#: assets/js/blocks.js:1
+msgid "Auction bid form"
+msgstr ""
+
+#: includes/Blocks.php:85
+#: assets/js/blocks.js:1
+msgid "Dates, countdown and bid form of one auction, or of the auction being viewed."
+msgstr ""
+
+#: includes/Blocks.php:95
+#: assets/js/blocks.js:1
+msgid "Recent bids"
+msgstr ""
+
+#: includes/Blocks.php:96
+#: assets/js/blocks.js:1
+msgid "A table of the latest bids placed across the store."
+msgstr ""
+
+#: includes/Blocks.php:106
+#: assets/js/blocks.js:1
+msgid "My auctions"
+msgstr ""
+
+#: includes/Blocks.php:107
+#: assets/js/blocks.js:1
+msgid "The auctions the logged-in customer has bid on."
+msgstr ""
+
+#: includes/Blocks.php:121
+#: includes/Privacy.php:155
+#: assets/js/blocks.js:1
+msgid "Auction watchlist"
+msgstr ""
+
+#: includes/Blocks.php:122
+#: assets/js/blocks.js:1
+msgid "The auctions the logged-in customer is watching."
+msgstr ""
+
+#: includes/Blocks.php:136
+#: assets/js/blocks.js:1
+msgid "Auction status filter"
+msgstr ""
+
+#: includes/Blocks.php:137
+#: assets/js/blocks.js:1
+msgid "Links that filter a product archive by auction status: live, upcoming or ended."
+msgstr ""
+
+#: includes/Blocks.php:255
+msgid "Enter the ID of an auction product in the block settings, or use this block in the single product template to show the auction being viewed."
+msgstr ""
+
+#: includes/Blocks.php:315
+msgid "This auction has ended, so it has no countdown."
+msgstr ""
+
+#: includes/Blocks.php:373
+msgid "The watchlist is switched off in WooCommerce → Auctions → Settings."
+msgstr ""
+
+#: includes/Blocks.php:424
+msgid "Auction landing page"
+msgstr ""
+
+#: includes/Blocks.php:425
+msgid "Auctions ending soon, live auctions and upcoming auctions on one page."
+msgstr ""
+
+#: includes/Blocks.php:430
+msgid "Last chance to bid — these auctions close first."
+msgstr ""
+
+#: includes/Blocks.php:434
+#: includes/Blocks.php:457
+#: includes/Blocks.php:462
+#: assets/js/blocks.js:1
+msgid "Upcoming auctions"
+msgstr ""
+
+#: includes/Blocks.php:443
+msgid "Ending soon strip"
+msgstr ""
+
+#: includes/Blocks.php:444
+msgid "A single row of the auctions that close first."
+msgstr ""
+
+#: includes/Blocks.php:458
+msgid "Auctions that have not started yet, soonest first."
+msgstr ""
+
+#: includes/Blocks.php:463
+msgid "Add these to your watchlist so you do not miss the start."
 msgstr ""
 
 #: includes/compat/dokan/Dokan.php:170
@@ -856,6 +1452,7 @@ msgid "You have been outbid on \"{auction_title}\""
 msgstr ""
 
 #: includes/Emails/Outbid.php:55
+#: includes/functions.php:783
 msgid "You have been outbid"
 msgstr ""
 
@@ -872,39 +1469,71 @@ msgid "Only the winning bidder can purchase this auction."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:264
+#: includes/Frontend/Cart.php:306
 #, php-format
 msgid "Auction \"%s\" has been marked as paid."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:269
+#: includes/Frontend/Cart.php:311
 #, php-format
 msgid "Auction \"%s\" has been marked as unpaid."
 msgstr ""
 
-#: includes/Frontend/Frontend.php:106
+#: includes/Frontend/Frontend.php:123
 msgid "d"
 msgstr ""
 
-#: includes/Frontend/Frontend.php:107
+#: includes/Frontend/Frontend.php:124
 msgid "h"
 msgstr ""
 
-#: includes/Frontend/Frontend.php:108
+#: includes/Frontend/Frontend.php:125
 msgid "m"
 msgstr ""
 
-#: includes/Frontend/Frontend.php:109
+#: includes/Frontend/Frontend.php:126
 msgid "s"
 msgstr ""
 
-#: includes/Frontend/Frontend.php:110
+#: includes/Frontend/Frontend.php:127
 msgid "This auction has ended."
 msgstr ""
 
+#. translators: %s: the bid amount.
+#: includes/Frontend/Frontend.php:130
+#, php-format
+msgid "Confirm your bid of %s?"
+msgstr ""
+
+#: includes/Frontend/Frontend.php:131
+msgid "Confirm bid"
+msgstr ""
+
+#: includes/Frontend/Frontend.php:132
+msgid "Cancel"
+msgstr ""
+
+#. translators: %s: a date and time in the visitor's timezone.
+#: includes/Frontend/Frontend.php:134
+#, php-format
+msgid "Your time: %s"
+msgstr ""
+
+#. translators: %s: auction name.
+#: includes/Frontend/Frontend.php:167
+#, php-format
+msgid "Bidding opens: %s"
+msgstr ""
+
+#. translators: %s: auction name.
+#: includes/Frontend/Frontend.php:169
+#, php-format
+msgid "Auction ends: %s"
+msgstr ""
+
 #. translators: %s: number of bids.
-#: includes/Frontend/Frontend.php:219
+#: includes/Frontend/Frontend.php:431
 #, php-format
 msgid "Bid history (%s)"
 msgstr ""
@@ -930,19 +1559,19 @@ msgid "Failed"
 msgstr ""
 
 #: includes/functions.php:207
-msgid "My bids"
+msgid "Active bids"
 msgstr ""
 
 #: includes/functions.php:208
-msgid "Winning"
-msgstr ""
-
-#: includes/functions.php:209
 msgid "Won"
 msgstr ""
 
+#: includes/functions.php:215
+msgid "Lost"
+msgstr ""
+
 #. translators: %s: number of days.
-#: includes/functions.php:247
+#: includes/functions.php:248
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -950,7 +1579,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of hours.
-#: includes/functions.php:252
+#: includes/functions.php:253
 #, php-format
 msgid "%s hour"
 msgid_plural "%s hours"
@@ -958,7 +1587,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of minutes.
-#: includes/functions.php:257
+#: includes/functions.php:258
 #, php-format
 msgid "%s minute"
 msgid_plural "%s minutes"
@@ -966,12 +1595,73 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of seconds.
-#: includes/functions.php:262
+#: includes/functions.php:263
 #, php-format
 msgid "%s second"
 msgid_plural "%s seconds"
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/functions.php:675
+#: includes/functions.php:1043
+msgid "Live"
+msgstr ""
+
+#: includes/functions.php:676
+msgid "Starts soon"
+msgstr ""
+
+#: includes/functions.php:680
+msgid "No reserve"
+msgstr ""
+
+#: includes/functions.php:681
+msgid "Reserve met"
+msgstr ""
+
+#: includes/functions.php:782
+msgid "You are winning"
+msgstr ""
+
+#: includes/functions.php:784
+msgid "You won"
+msgstr ""
+
+#: includes/functions.php:785
+msgid "Not won"
+msgstr ""
+
+#: includes/functions.php:1044
+msgid "Upcoming"
+msgstr ""
+
+#: includes/ImportExport.php:74
+msgid "Auction item condition"
+msgstr ""
+
+#: includes/ImportExport.php:75
+msgid "Auction start price"
+msgstr ""
+
+#: includes/ImportExport.php:76
+msgid "Auction bid increment"
+msgstr ""
+
+#: includes/ImportExport.php:77
+msgid "Auction reserve price"
+msgstr ""
+
+#: includes/ImportExport.php:78
+msgid "Auction Buy It Now price"
+msgstr ""
+
+#: includes/ImportExport.php:79
+msgid "Auction start date"
+msgstr ""
+
+#: includes/ImportExport.php:80
+msgid "Auction end date"
+msgstr ""
 
 #. translators: 1: plugin name, 2: minimum WooCommerce version.
 #: includes/Plugin.php:236
@@ -979,29 +1669,94 @@ msgstr[1] ""
 msgid "%1$s requires WooCommerce %2$s or newer to be installed and active."
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:848
+#: includes/Privacy.php:47
+#: includes/Privacy.php:64
+msgid "Auction bids and watchlist"
+msgstr ""
+
+#: includes/Privacy.php:82
+msgid "This sample text describes the data the auctions on your store collect. Adapt it to how you run your auctions."
+msgstr ""
+
+#: includes/Privacy.php:84
+msgid "When you take part in an auction we store each bid you place: the auction, the amount and the date and time. Your bids are linked to your account so that we can determine the winner, show you the auctions you bid on and contact you about them (for example when you are outbid or when you win)."
+msgstr ""
+
+#: includes/Privacy.php:85
+msgid "The bid history of an auction is public. It shows your display name, or a masked version of it, next to your bids."
+msgstr ""
+
+#: includes/Privacy.php:86
+msgid "If you add auctions to your watchlist, we store that list with your account. If you accept our auction terms, we store the date you accepted them."
+msgstr ""
+
+#: includes/Privacy.php:87
+msgid "Bids are kept as part of the record of each auction. If you ask us to erase your personal data, your watchlist and consent are deleted and your bids are anonymised: the amounts stay in the auction history, but are no longer linked to you. Bids on auctions that are still running are withdrawn."
+msgstr ""
+
+#: includes/Privacy.php:128
+msgid "Auction bids"
+msgstr ""
+
+#: includes/Privacy.php:129
+msgid "Bids this user placed on auctions."
+msgstr ""
+
+#: includes/Privacy.php:156
+msgid "Auctions this user is watching."
+msgstr ""
+
+#: includes/Privacy.php:164
+msgid "URL"
+msgstr ""
+
+#: includes/Privacy.php:177
+msgid "Consent this user gave to the auction terms."
+msgstr ""
+
+#: includes/Privacy.php:181
+msgid "Accepted on (UTC)"
+msgstr ""
+
+#. translators: %s: number of bids.
+#: includes/Privacy.php:278
+#, php-format
+msgid "%s auction bid was anonymised. The amount stays in the auction history."
+msgid_plural "%s auction bids were anonymised. The amounts stay in the auction history."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of bids.
+#: includes/Privacy.php:287
+#, php-format
+msgid "%s bid on a running auction was withdrawn."
+msgid_plural "%s bids on running auctions were withdrawn."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Products/AuctionProduct.php:922
 msgid "Buy it now"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:850
+#: includes/Products/AuctionProduct.php:924
 msgid "Pay for this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:852
+#: includes/Products/AuctionProduct.php:926
 msgid "View auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:854
+#: includes/Products/AuctionProduct.php:928
 msgid "Bid on this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:888
+#: includes/Products/AuctionProduct.php:962
 #: templates/emails/bafw-auction-finished.php:37
 #: templates/emails/plain/bafw-auction-finished.php:32
 msgid "Winning bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:889
+#: includes/Products/AuctionProduct.php:963
 #: templates/emails/bafw-new-bid.php:35
 #: templates/emails/bafw-outbid.php:34
 #: templates/emails/plain/bafw-new-bid.php:30
@@ -1009,7 +1764,7 @@ msgstr ""
 msgid "Current bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:891
+#: includes/Products/AuctionProduct.php:965
 msgid "Starting bid:"
 msgstr ""
 
@@ -1017,20 +1772,19 @@ msgstr ""
 msgid "Every minute (Bidra Auctions)"
 msgstr ""
 
-#: includes/Shortcodes.php:172
+#: includes/Shortcodes.php:173
 msgid "Please log in to see the auctions you have bid on."
 msgstr ""
 
-#: includes/Shortcodes.php:178
-#: templates/myaccount/auctions.php:50
+#: includes/Shortcodes.php:179
 msgid "You have not placed any bids yet."
 msgstr ""
 
-#: includes/Shortcodes.php:209
+#: includes/Shortcodes.php:210
 msgid "Please log in to see your watchlist."
 msgstr ""
 
-#: includes/Shortcodes.php:411
+#: includes/Shortcodes.php:466
 msgid "No auctions found."
 msgstr ""
 
@@ -1097,11 +1851,11 @@ msgstr ""
 msgid "Congratulations! You won %1$s with a bid of %2$s."
 msgstr ""
 
-#: templates/emails/bafw-auction-won.php:34
+#: templates/emails/bafw-auction-won.php:46
 msgid "Complete your purchase to secure the item."
 msgstr ""
 
-#: templates/emails/bafw-auction-won.php:38
+#: templates/emails/bafw-auction-won.php:50
 msgid "Pay for your auction"
 msgstr ""
 
@@ -1156,70 +1910,78 @@ msgstr ""
 msgid "Place a new bid"
 msgstr ""
 
-#: templates/emails/plain/bafw-auction-won.php:30
+#: templates/emails/plain/bafw-auction-won.php:33
 msgid "Complete your purchase to secure the item:"
 msgstr ""
 
-#: templates/loop/auction-badge.php:24
-msgid "Coming soon"
+#: templates/global/auction-status-filter.php:21
+msgid "Filter auctions by status"
 msgstr ""
 
-#: templates/loop/auction-countdown.php:29
+#: templates/global/auction-status-filter.php:25
+msgid "All"
+msgstr ""
+
+#: templates/loop/auction-countdown.php:32
 msgid "Opens in"
 msgstr ""
 
-#: templates/loop/auction-countdown.php:30
+#: templates/loop/auction-countdown.php:33
 msgid "Ends in"
 msgstr ""
 
-#: templates/myaccount/auctions.php:41
-msgid "You are not the highest bidder on any auction right now."
+#: templates/myaccount/auctions.php:25
+msgid "Auction lists"
 msgstr ""
 
-#: templates/myaccount/auctions.php:44
+#: templates/myaccount/auctions.php:61
 msgid "You have not won any auctions yet."
 msgstr ""
 
-#: templates/myaccount/auctions.php:47
+#: templates/myaccount/auctions.php:64
 msgid "Your watchlist is empty."
 msgstr ""
 
-#: templates/myaccount/auctions.php:63
-#: templates/myaccount/auctions.php:79
+#: templates/myaccount/auctions.php:67
+msgid "No auctions here. Auctions you bid on but did not win are listed in this tab."
+msgstr ""
+
+#: templates/myaccount/auctions.php:70
+msgid "You have no active bids right now."
+msgstr ""
+
+#: templates/myaccount/auctions.php:85
+msgid "Final bid"
+msgstr ""
+
+#: templates/myaccount/auctions.php:89
+#: templates/myaccount/auctions.php:116
 msgid "Status"
 msgstr ""
 
-#: templates/myaccount/auctions.php:64
 #: templates/myaccount/auctions.php:94
+#: templates/myaccount/auctions.php:136
 msgid "Ends"
 msgstr ""
 
-#: templates/myaccount/auctions.php:65
 #: templates/myaccount/auctions.php:97
+#: templates/myaccount/auctions.php:139
 msgid "Actions"
 msgstr ""
 
-#: templates/myaccount/auctions.php:82
-msgid "You won"
-msgstr ""
-
-#: templates/myaccount/auctions.php:86
-msgid "You are winning"
-msgstr ""
-
-#: templates/myaccount/auctions.php:88
+#: templates/myaccount/auctions.php:131
 msgid "Not started"
 msgstr ""
 
-#: templates/myaccount/auctions.php:90
-msgid "Outbid"
-msgstr ""
-
-#: templates/myaccount/auctions.php:100
+#: templates/myaccount/auctions.php:142
 msgid "Pay now"
 msgstr ""
 
-#: templates/myaccount/auctions.php:104
+#: templates/myaccount/auctions.php:146
+msgid "Bid again"
+msgstr ""
+
+#: templates/myaccount/auctions.php:150
 msgid "View"
 msgstr ""
 
@@ -1231,83 +1993,103 @@ msgstr ""
 msgid "You won this auction with a bid of"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:38
-msgid "bids placed"
-msgstr ""
-
-#: templates/single-product/auction-bid-form.php:56
+#: templates/single-product/auction-bid-form.php:64
 msgid "Congratulations, you won this auction!"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:58
+#: templates/single-product/auction-bid-form.php:66
 msgid "This auction has ended and the item has been sold."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:60
+#: templates/single-product/auction-bid-form.php:68
 msgid "This auction has ended without reaching its reserve price."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:62
+#: templates/single-product/auction-bid-form.php:70
 msgid "This auction has ended without any bids."
 msgstr ""
 
 #. translators: %s: the date bidding opens.
-#: templates/single-product/auction-bid-form.php:72
+#: templates/single-product/auction-bid-form.php:80
 #, php-format
 msgid "Bidding on this auction opens on %s."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:81
+#: templates/single-product/auction-bid-form.php:89
 msgid "This auction is no longer available."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:88
+#: templates/single-product/auction-bid-form.php:96
 msgid "Log in"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:90
+#: templates/single-product/auction-bid-form.php:98
 msgid "You need an account to place a bid on this auction."
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:97
-msgid "You are currently the highest bidder."
+#. translators: %s: the highest acceptable bid.
+#: templates/single-product/auction-bid-form.php:109
+#, php-format
+msgid "Enter %s or less"
 msgstr ""
 
 #. translators: %s: the minimum acceptable bid.
-#: templates/single-product/auction-bid-form.php:106
+#: templates/single-product/auction-bid-form.php:111
 #, php-format
 msgid "Enter %s or more"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:114
+#: templates/single-product/auction-bid-form.php:119
 msgid "Your bid"
 msgstr ""
 
-#: templates/single-product/auction-bid-form.php:137
+#: templates/single-product/auction-bid-form.php:147
 msgid "Place bid"
 msgstr ""
 
-#: templates/single-product/auction-countdown.php:29
+#: templates/single-product/auction-bid-form.php:152
+msgid "Quick bid amounts"
+msgstr ""
+
+#: templates/single-product/auction-bid-form.php:153
+msgid "Quick bid:"
+msgstr ""
+
+#. translators: %s: link to the auction terms page.
+#: templates/single-product/auction-bid-form.php:169
+#, php-format
+msgid "I have read and agree to the %s."
+msgstr ""
+
+#: templates/single-product/auction-bid-form.php:170
+msgid "auction terms"
+msgstr ""
+
+#: templates/single-product/auction-countdown.php:32
 msgid "Bidding opens in:"
 msgstr ""
 
-#: templates/single-product/auction-countdown.php:30
+#: templates/single-product/auction-countdown.php:33
 msgid "Time left:"
 msgstr ""
 
-#: templates/single-product/auction-dates.php:28
+#: templates/single-product/auction-dates.php:32
 msgid "Bidding opens:"
 msgstr ""
 
-#: templates/single-product/auction-dates.php:38
+#: templates/single-product/auction-dates.php:42
 msgid "Ended:"
 msgstr ""
 
-#: templates/single-product/auction-dates.php:39
+#: templates/single-product/auction-dates.php:43
 msgid "Ends:"
 msgstr ""
 
-#: templates/single-product/auction-dates.php:48
+#: templates/single-product/auction-dates.php:53
+msgid "Add to calendar"
+msgstr ""
+
+#: templates/single-product/auction-dates.php:60
 msgid "Condition:"
 msgstr ""
 
@@ -1319,14 +2101,86 @@ msgstr ""
 msgid "The reserve price has not been met yet."
 msgstr ""
 
-#: templates/single-product/tabs/auction-history.php:35
+#. translators: %s: number of people watching the auction.
+#: templates/single-product/auction-watchers.php:27
+#, php-format
+msgid "%s person is watching this auction"
+msgid_plural "%s people are watching this auction"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/single-product/tabs/auction-history.php:36
 msgid "Bid history"
 msgstr ""
 
-#: templates/single-product/tabs/auction-history.php:39
+#: templates/single-product/tabs/auction-history.php:40
 msgid "No bids have been placed on this auction yet. Be the first!"
 msgstr ""
 
-#: templates/single-product/tabs/auction-history.php:57
+#: templates/single-product/tabs/auction-history.php:61
+msgid "Lowest bid"
+msgstr ""
+
+#: templates/single-product/tabs/auction-history.php:62
 msgid "Highest bid"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Number of items"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Columns"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Auction product ID"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Leave at 0 to show the auction being viewed (single product template)."
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Show"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Product category slugs"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Comma separated. Leave empty for all categories."
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Order by"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Date added"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "End date"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Current price"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Title"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Random"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Descending"
+msgstr ""
+
+#: assets/js/blocks.js:1
+msgid "Ascending"
 msgstr ""

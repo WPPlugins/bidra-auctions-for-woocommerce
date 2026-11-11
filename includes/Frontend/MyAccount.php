@@ -7,7 +7,7 @@ use BidraAuctionsForWooCommerce\Bids;
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
 /**
- * Adds the auctions area to the WooCommerce My Account page.
+ * Adds the Auctions area to the WooCommerce My Account page.
  *
  * @since 1.0.0
  * @package BidraAuctionsForWooCommerce\Frontend
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 class MyAccount {
 
 	/**
-	 * Endpoint slug.
+	 * The My Account endpoint slug.
 	 *
 	 * @var string
 	 * @since 1.0.0
@@ -36,7 +36,7 @@ class MyAccount {
 	}
 
 	/**
-	 * Register the rewrite endpoint.
+	 * Register the endpoint.
 	 *
 	 * @since 1.0.0
 	 * @return void
@@ -46,12 +46,12 @@ class MyAccount {
 	}
 
 	/**
-	 * Register the endpoint query variable.
+	 * Register the endpoint query var.
 	 *
-	 * @param array $vars Registered query variables.
+	 * @param array $vars Query vars.
 	 *
 	 * @since 1.0.0
-	 * @return array Query variables including the endpoint.
+	 * @return array Query vars.
 	 */
 	public function add_query_var( $vars ) {
 		$vars[] = self::ENDPOINT;
@@ -60,12 +60,12 @@ class MyAccount {
 	}
 
 	/**
-	 * Add the auctions item to the My Account menu.
+	 * Add the Auctions item to the My Account menu.
 	 *
-	 * @param array $items Existing menu items.
+	 * @param array $items Menu items.
 	 *
 	 * @since 1.0.0
-	 * @return array Menu items including the auctions item.
+	 * @return array Menu items.
 	 */
 	public function add_menu_item( $items ) {
 		$new_items = array();
@@ -87,12 +87,12 @@ class MyAccount {
 	}
 
 	/**
-	 * Set the page title on the endpoint.
+	 * Set the page title on the auctions endpoint.
 	 *
-	 * @param string $title Current title.
+	 * @param string $title Page title.
 	 *
 	 * @since 1.0.0
-	 * @return string Endpoint title.
+	 * @return string Page title.
 	 */
 	public function endpoint_title( $title ) {
 		global $wp_query;
@@ -111,7 +111,32 @@ class MyAccount {
 	}
 
 	/**
-	 * Render the endpoint contents.
+	 * Get the view requested on the auctions endpoint.
+	 *
+	 * @param array $views Available views, keyed by slug.
+	 *
+	 * @since 1.3.0
+	 * @return string View slug.
+	 */
+	public static function get_current_view( $views ) {
+		// The view is a display-only switch, so no nonce is required here.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+
+		// Links from before 1.3.0, when "My bids" and "Winning" were separate tabs.
+		if ( in_array( $current, array( 'bids', 'winning' ), true ) && ! isset( $views[ $current ] ) ) {
+			$current = 'active';
+		}
+
+		if ( ! isset( $views[ $current ] ) ) {
+			$current = (string) key( $views );
+		}
+
+		return $current;
+	}
+
+	/**
+	 * Render the endpoint content.
 	 *
 	 * @since 1.0.0
 	 * @return void
@@ -119,67 +144,51 @@ class MyAccount {
 	public function render_endpoint() {
 		Frontend::enqueue_assets();
 
-		$views = bafw_get_account_auction_views();
+		$views   = bafw_get_account_auction_views();
+		$current = self::get_current_view( $views );
 
-		// The view is a display-only switch, so no nonce is required here.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$current = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
-
-		if ( ! isset( $views[ $current ] ) ) {
-			$current = key( $views );
-		}
+		/**
+		 * Lets an add-on render its own My Account auctions tab.
+		 *
+		 * The tab is added with the `bafw_account_auction_views` filter. When a callback is
+		 * hooked here, it replaces the auction table for that tab.
+		 *
+		 * @since 1.3.0
+		 * @param string $current Slug of the view being displayed.
+		 */
+		$has_custom_view = has_action( 'bafw_account_auctions_view_' . $current );
 
 		bafw_get_template(
 			'myaccount/auctions.php',
 			array(
-				'views'    => $views,
-				'current'  => $current,
-				'auctions' => $this->get_auctions( $current ),
+				'views'       => $views,
+				'current'     => $current,
+				'auctions'    => $has_custom_view ? array() : self::get_auctions( $current ),
+				'custom_view' => (bool) $has_custom_view,
 			)
 		);
 	}
 
 	/**
-	 * Get the auctions shown for a My Account view.
+	 * Get the auctions for a view.
 	 *
-	 * @param string $view View slug.
+	 * @param string $view    View slug.
+	 * @param int    $user_id Optional. User ID. Defaults to the current user.
 	 *
 	 * @since 1.0.0
-	 * @return \WC_Product[] Array of auction product objects.
+	 * @since 1.3.0 Public and static; added the `active` and `lost` views and the `$user_id` parameter.
+	 * @return \BidraAuctionsForWooCommerce\Products\AuctionProduct[] Array of auction objects.
 	 */
-	private function get_auctions( $view ) {
-		$user_id = get_current_user_id();
+	public static function get_auctions( $view, $user_id = 0 ) {
+		$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 
 		if ( ! $user_id ) {
 			return array();
 		}
 
 		switch ( $view ) {
-			case 'winning':
-				$ids = $this->query_auction_ids(
-					array(
-						array(
-							'key'   => '_bafw_current_bidder',
-							'value' => $user_id,
-						),
-						array(
-							'relation' => 'OR',
-							array(
-								'key'     => '_bafw_closed',
-								'compare' => 'NOT EXISTS',
-							),
-							array(
-								'key'     => '_bafw_closed',
-								'value'   => 'yes',
-								'compare' => '!=',
-							),
-						),
-					)
-				);
-				break;
-
 			case 'won':
-				$ids = $this->query_auction_ids(
+				$ids = self::query_auction_ids(
 					array(
 						array(
 							'key'   => '_bafw_winner_id',
@@ -190,7 +199,7 @@ class MyAccount {
 				break;
 
 			case 'watchlist':
-				$ids = $this->query_auction_ids(
+				$ids = self::query_auction_ids(
 					array(
 						array(
 							'key'   => '_bafw_watcher',
@@ -200,19 +209,50 @@ class MyAccount {
 				);
 				break;
 
+			case 'lost':
+			case 'active':
 			case 'bids':
+			case 'winning':
 			default:
 				$ids = Bids::get_bidded_auction_ids( $user_id );
 				break;
 		}
 
+		/**
+		 * Filters the auctions listed in a My Account auctions tab.
+		 *
+		 * @since 1.3.0
+		 * @param int[]  $ids     Auction product IDs.
+		 * @param string $view    View slug (`active`, `won`, `watchlist`, `lost`).
+		 * @param int    $user_id User ID.
+		 */
+		$ids      = array_map( 'absint', (array) apply_filters( 'bafw_account_auction_ids', $ids, $view, $user_id ) );
 		$auctions = array();
 
 		foreach ( $ids as $id ) {
 			$auction = bafw_get_auction( $id );
 
-			if ( $auction ) {
-				$auctions[] = $auction;
+			if ( ! $auction || 'publish' !== $auction->get_status() ) {
+				continue;
+			}
+
+			// The bid-based tabs split on whether the auction is still open.
+			if ( 'active' === $view && $auction->is_closed() ) {
+				continue;
+			}
+
+			if ( 'winning' === $view && ( $auction->is_closed() || $auction->get_current_bidder() !== $user_id ) ) {
+				continue;
+			}
+
+			if ( 'lost' === $view && ( ! $auction->is_closed() || $auction->is_winner( $user_id ) ) ) {
+				continue;
+			}
+
+			$auctions[] = $auction;
+
+			if ( count( $auctions ) >= 100 ) {
+				break;
 			}
 		}
 
@@ -220,14 +260,14 @@ class MyAccount {
 	}
 
 	/**
-	 * Query auction product IDs by meta.
+	 * Query auction IDs by meta.
 	 *
 	 * @param array $meta_query Meta query clauses.
 	 *
 	 * @since 1.0.0
 	 * @return int[] Array of auction product IDs.
 	 */
-	private function query_auction_ids( $meta_query ) {
+	private static function query_auction_ids( $meta_query ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'           => 'product',

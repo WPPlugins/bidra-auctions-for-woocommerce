@@ -92,6 +92,8 @@ class BidsTable extends \WP_List_Table {
 			'order'      => isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'desc',
 			'per_page'   => $per_page,
 			'page'       => $this->get_pagenum(),
+			// The store sees every bid, including those of earlier listings.
+			'listing'    => 'all',
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -147,6 +149,11 @@ class BidsTable extends \WP_List_Table {
 				esc_url( get_edit_post_link( $auction->get_id() ) ),
 				esc_html( $auction->get_name() )
 			);
+
+			// Bids kept from before the auction was restarted or relisted.
+			if ( isset( $item->listing ) && absint( $item->listing ) !== $auction->get_listing() ) {
+				$output .= ' <span class="bafw-status bafw-status--archived">' . esc_html__( 'Previous listing', 'bidra-auctions-for-woocommerce' ) . '</span>';
+			}
 		}
 
 		$delete_url = wp_nonce_url(

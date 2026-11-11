@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.1.0
+ * @version 1.3.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Winning bid.
@@ -30,6 +30,18 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 	);
 	?>
 </p>
+
+<?php
+/**
+ * Fires after the auction details of an auction email, before the call to action.
+ *
+ * @since 1.3.0
+ * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction    Auction product object.
+ * @param \WC_Email                                            $email      Email object.
+ * @param bool                                                 $plain_text Whether the email is plain text.
+ */
+do_action( 'bafw_email_auction_details', $auction, $email, false );
+?>
 
 <p><?php esc_html_e( 'Complete your purchase to secure the item.', 'bidra-auctions-for-woocommerce' ); ?></p>
 

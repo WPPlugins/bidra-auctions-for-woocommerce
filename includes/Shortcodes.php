@@ -27,6 +27,7 @@ class Shortcodes {
 		add_shortcode( 'bafw_my_auctions', array( __CLASS__, 'my_auctions' ) );
 		add_shortcode( 'bafw_watchlist', array( __CLASS__, 'watchlist' ) );
 		add_shortcode( 'bafw_recent_bids', array( __CLASS__, 'recent_bids' ) );
+		add_shortcode( 'bafw_auction_status_filter', array( __CLASS__, 'status_filter' ) );
 	}
 
 	/**
@@ -241,15 +242,69 @@ class Shortcodes {
 
 		Frontend::enqueue_assets();
 
-		$bids = Bids::query(
+		/**
+		 * Filters the bid query of the recent bids list.
+		 *
+		 * Accepts the arguments of `Bids::query()`, for example `exclude_auctions` to keep
+		 * the bids of some auctions private.
+		 *
+		 * @since 1.3.0
+		 * @param array $args Bid query arguments.
+		 * @param array $atts Shortcode attributes.
+		 */
+		$args = (array) apply_filters(
+			'bafw_recent_bids_query_args',
 			array(
-				'per_page' => absint( $atts['limit'] ),
+				'per_page' => max( 1, absint( $atts['limit'] ) ),
 				'orderby'  => 'date_created',
 				'order'    => 'DESC',
-			)
+			),
+			$atts
 		);
 
-		return bafw_get_template_html( 'shortcodes/recent-bids.php', array( 'bids' => $bids ) );
+		return bafw_get_template_html( 'shortcodes/recent-bids.php', array( 'bids' => Bids::query( $args ) ) );
+	}
+
+	/**
+	 * Render the auction status filter: links that narrow a product archive to live,
+	 * upcoming or ended auctions with the `auction_status` query argument.
+	 *
+	 * Usage: [bafw_auction_status_filter]
+	 *
+	 * @param array $atts Shortcode attributes.
+	 *
+	 * @since 1.3.0
+	 * @return string Shortcode output.
+	 */
+	public static function status_filter( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'url' => '',
+			),
+			$atts,
+			'bafw_auction_status_filter'
+		);
+
+		Frontend::enqueue_assets();
+
+		// Product archives filter themselves; anywhere else the links lead to the shop.
+		$on_archive = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+		$base       = $atts['url'] ? esc_url_raw( $atts['url'] ) : '';
+
+		if ( ! $base ) {
+			$base = $on_archive ? get_pagenum_link( 1, false ) : wc_get_page_permalink( 'shop' );
+		}
+
+		$base = remove_query_arg( array( 'auction_status', 'paged' ), $base );
+
+		return bafw_get_template_html(
+			'global/auction-status-filter.php',
+			array(
+				'filters' => bafw_get_auction_status_filters(),
+				'current' => bafw_get_requested_auction_status(),
+				'base'    => $base,
+			)
+		);
 	}
 
 	/**

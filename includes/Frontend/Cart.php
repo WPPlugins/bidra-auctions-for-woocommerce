@@ -139,14 +139,38 @@ class Cart {
 			}
 
 			// A Buy It Now purchase closes the auction immediately.
-			$this->maybe_close_with_buy_now( $auction, $order );
+			$bought_now = $this->maybe_close_with_buy_now( $auction, $order, $item );
 
 			$auction->set_auction_order_id( $order_id );
 			$auction->sync_price();
 			$auction->save();
 
 			\BidraAuctionsForWooCommerce\ProductType::sync_visibility( $auction );
+
+			if ( $bought_now ) {
+				self::announce_buy_now( $auction, $order );
+			}
 		}
+	}
+
+	/**
+	 * Announce that an auction was closed by an instant purchase.
+	 *
+	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+	 * @param \WC_Order                                            $order   Order the auction was bought with.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	private static function announce_buy_now( $auction, $order ) {
+		/**
+		 * Fires after an auction was closed by a Buy It Now (instant) purchase.
+		 *
+		 * @since 1.3.0
+		 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+		 * @param \WC_Order                                            $order   Order the auction was bought with.
+		 */
+		do_action( 'bafw_auction_bought_now', $auction, $order );
 	}
 
 	/**
@@ -172,20 +196,36 @@ class Cart {
 	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
 	 * @param \WC_Order                                            $order   Order the auction was bought with.
 	 *
+	 * @param \WC_Order_Item_Product|null                          $item    Optional. Order line of the auction.
+	 *
 	 * @since 1.0.5
-	 * @return void
+	 * @since 1.3.0 Returns whether the auction was closed; added the `$item` parameter.
+	 * @return bool True when the auction was closed by this purchase.
 	 */
-	private function maybe_close_with_buy_now( $auction, $order ) {
+	private function maybe_close_with_buy_now( $auction, $order, $item = null ) {
 		if ( $auction->is_closed() || ! $auction->is_buy_now_available() ) {
-			return;
+			return false;
 		}
 
-		$auction->set_current_bid( $auction->get_buy_now_price() );
+		/**
+		 * Filters the price an auction is recorded as sold for by an instant purchase.
+		 *
+		 * @since 1.3.0
+		 * @param float                                                $price   The Buy It Now price.
+		 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+		 * @param \WC_Order                                            $order   Order the auction was bought with.
+		 * @param \WC_Order_Item_Product|null                          $item    Order line of the auction, when known.
+		 */
+		$price = (float) apply_filters( 'bafw_buy_now_sale_price', $auction->get_buy_now_price(), $auction, $order, $item );
+
+		$auction->set_current_bid( $price );
 		$auction->set_current_bidder( $order->get_customer_id() );
 		$auction->set_winner_id( $order->get_customer_id() );
 		$auction->set_end_date( current_time( 'mysql' ) );
 		$auction->set_closed( true );
 		$auction->set_fail_reason( '' );
+
+		return true;
 	}
 
 	/**
@@ -237,8 +277,10 @@ class Cart {
 
 			// Orders that skipped the checkout handlers, such as orders created in the
 			// admin, still close the auction once they are paid.
+			$bought_now = false;
+
 			if ( $paid ) {
-				$this->maybe_close_with_buy_now( $auction, $order );
+				$bought_now = $this->maybe_close_with_buy_now( $auction, $order, $item );
 
 				if ( $auction->is_closed() && ! $auction->get_auction_order_id() ) {
 					$auction->set_auction_order_id( $order_id );
@@ -280,6 +322,10 @@ class Cart {
 			 * @param int    $order_id Order ID.
 			 */
 			do_action( 'bafw_auction_paid_state_changed', $auction, $paid, $order_id );
+
+			if ( $bought_now ) {
+				self::announce_buy_now( $auction, $order );
+			}
 		}
 	}
 

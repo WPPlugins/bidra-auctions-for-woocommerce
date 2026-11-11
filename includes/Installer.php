@@ -21,7 +21,7 @@ class Installer {
 	 * @var string
 	 * @since 1.0.0
 	 */
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.3.0';
 
 	/**
 	 * Database update callbacks keyed by the version that introduces them.
@@ -77,6 +77,11 @@ class Installer {
 
 		set_transient( 'bafw_installing', 'yes', MINUTE_IN_SECONDS * 10 );
 
+		// Only a first-time install is offered the setup wizard; upgrades never are.
+		if ( false === get_option( 'bafw_db_version', false ) && false === get_option( 'bafw_auction_page_id', false ) ) {
+			set_transient( 'bafw_setup_redirect', 'yes', MINUTE_IN_SECONDS * 10 );
+		}
+
 		self::create_tables();
 		self::create_options();
 		self::create_terms();
@@ -128,9 +133,11 @@ class Installer {
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			bid decimal(26,8) NOT NULL DEFAULT 0,
 			is_proxy tinyint(1) NOT NULL DEFAULT 0,
+			listing int(10) unsigned NOT NULL DEFAULT 0,
 			date_created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 			PRIMARY KEY  (id),
 			KEY auction_id (auction_id),
+			KEY auction_listing (auction_id,listing),
 			KEY user_id (user_id),
 			KEY date_created (date_created)
 		) {$collate};";
@@ -162,6 +169,13 @@ class Installer {
 			'bafw_ajax_refresh_enabled'     => 'yes',
 			'bafw_ajax_refresh_interval'    => '10',
 			'bafw_delete_data_on_uninstall' => 'no',
+			'bafw_quick_bids_enabled'       => 'yes',
+			'bafw_bid_confirmation'         => 'yes',
+			'bafw_terms_page_id'            => '',
+			'bafw_show_watchers_count'      => 'no',
+			'bafw_local_time_enabled'       => 'yes',
+			'bafw_loop_badges'              => array_keys( bafw_get_badge_types() ),
+			'bafw_ending_soon_minutes'      => '60',
 		);
 
 		foreach ( $defaults as $option => $value ) {

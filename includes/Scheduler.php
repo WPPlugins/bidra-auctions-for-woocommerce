@@ -300,6 +300,113 @@ class Scheduler {
 	}
 
 	/**
+	 * Move the end of an open auction further into the future.
+	 *
+	 * @param AuctionProduct $auction Auction product object.
+	 * @param int            $seconds Number of seconds to add to the end date.
+	 *
+	 * @since 1.3.0
+	 * @return bool True when the auction was extended.
+	 */
+	public static function extend( $auction, $seconds ) {
+		$seconds = absint( $seconds );
+
+		if ( ! $auction instanceof AuctionProduct || $auction->is_closed() || ! $seconds || ! $auction->get_end_timestamp() ) {
+			return false;
+		}
+
+		// An auction whose end has just passed is extended from now, not from the missed end.
+		$new_end = max( $auction->get_end_timestamp(), time() ) + $seconds;
+
+		$auction->set_end_date( wp_date( 'Y-m-d H:i:s', $new_end ) );
+		$auction->save();
+
+		ProductType::sync_visibility( $auction );
+
+		/**
+		 * Fires after the store extended an auction.
+		 *
+		 * @since 1.3.0
+		 * @param AuctionProduct $auction Auction product object.
+		 * @param int            $new_end New end as a Unix timestamp.
+		 * @param int            $seconds Number of seconds that were added.
+		 */
+		do_action( 'bafw_auction_extended', $auction, $new_end, $seconds );
+
+		return true;
+	}
+
+	/**
+	 * Restart an auction as a new listing.
+	 *
+	 * The auction starts now and runs for as long as it did before. Its bids are kept in
+	 * the bid table as an archive (an earlier listing) and no longer count; winner, order
+	 * and payment state are cleared. An auction that has been paid for cannot be restarted.
+	 *
+	 * @param AuctionProduct $auction  Auction product object.
+	 * @param int            $duration Optional. Length of the new listing in seconds. Defaults
+	 *                                 to the length of the previous one (7 days when unknown).
+	 *
+	 * @since 1.3.0
+	 * @return bool True when the auction was restarted.
+	 */
+	public static function restart( $auction, $duration = 0 ) {
+		if ( ! $auction instanceof AuctionProduct || $auction->is_paid() ) {
+			return false;
+		}
+
+		$duration = absint( $duration );
+
+		if ( ! $duration ) {
+			$start    = $auction->get_start_timestamp();
+			$end      = $auction->get_end_timestamp();
+			$duration = $start && $end > $start ? $end - $start : 7 * DAY_IN_SECONDS;
+		}
+
+		/**
+		 * Filters how long a restarted auction runs.
+		 *
+		 * @since 1.3.0
+		 * @param int            $duration Length of the new listing in seconds.
+		 * @param AuctionProduct $auction  Auction product object.
+		 */
+		$duration         = max( HOUR_IN_SECONDS, absint( apply_filters( 'bafw_restart_duration', $duration, $auction ) ) );
+		$previous_bidders = Bids::get_bidder_ids( $auction->get_id() );
+		$now              = time();
+
+		bafw_start_new_listing( $auction );
+
+		$auction->set_start_date( wp_date( 'Y-m-d H:i:s', $now ) );
+		$auction->set_end_date( wp_date( 'Y-m-d H:i:s', $now + $duration ) );
+		$auction->set_current_bid( 0 );
+		$auction->set_current_bidder( 0 );
+		$auction->set_bid_count( 0 );
+		$auction->set_started( true );
+		$auction->set_closed( false );
+		$auction->set_fail_reason( '' );
+		$auction->set_winner_id( 0 );
+		$auction->set_auction_order_id( 0 );
+		$auction->set_paid( false );
+		$auction->set_sold_offline( false );
+		$auction->set_stock_status( 'instock' );
+		$auction->sync_price();
+		$auction->save();
+
+		ProductType::sync_visibility( $auction );
+
+		/**
+		 * Fires after an auction was restarted as a new listing.
+		 *
+		 * @since 1.3.0
+		 * @param AuctionProduct $auction          Auction product object.
+		 * @param int[]          $previous_bidders User IDs who bid on the previous listing.
+		 */
+		do_action( 'bafw_auction_restarted', $auction, $previous_bidders );
+
+		return true;
+	}
+
+	/**
 	 * Get the IDs of auctions whose start time has passed.
 	 *
 	 * @param int $limit Maximum number of IDs to return.

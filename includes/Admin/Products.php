@@ -41,7 +41,20 @@ class Products {
 
 		$auction = bafw_get_auction( $post->ID );
 
-		if ( ! $auction || ( $auction->is_closed() && ! $auction->is_failed() ) ) {
+		if ( ! $auction ) {
+			return $actions;
+		}
+
+		// Anything that has not been paid for can be run again as a new listing.
+		if ( ! $auction->is_paid() && ( $auction->is_closed() || $auction->get_bid_count() > 0 ) ) {
+			$actions['bafw_restart_auction'] = sprintf(
+				'<a href="%1$s" class="bafw-restart-auction">%2$s</a>',
+				esc_url( Actions::get_close_auction_url( $auction, 'restart' ) ),
+				esc_html__( 'Restart auction', 'bidra-auctions-for-woocommerce' )
+			);
+		}
+
+		if ( $auction->is_closed() && ! $auction->is_failed() ) {
 			return $actions;
 		}
 
@@ -51,6 +64,14 @@ class Products {
 				esc_url( Actions::get_close_auction_url( $auction, 'end' ) ),
 				esc_html__( 'End auction now', 'bidra-auctions-for-woocommerce' )
 			);
+
+			if ( $auction->get_end_date() ) {
+				$actions['bafw_extend_auction'] = sprintf(
+					'<a href="%1$s">%2$s</a>',
+					esc_url( Actions::get_close_auction_url( $auction, 'extend', array( 'seconds' => DAY_IN_SECONDS ) ) ),
+					esc_html__( 'Extend 1 day', 'bidra-auctions-for-woocommerce' )
+				);
+			}
 		}
 
 		$actions['bafw_mark_sold'] = sprintf(

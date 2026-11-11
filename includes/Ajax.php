@@ -26,6 +26,24 @@ class Ajax {
 
 		add_action( 'wp_ajax_bafw_get_auction_data', array( __CLASS__, 'get_auction_data' ) );
 		add_action( 'wp_ajax_nopriv_bafw_get_auction_data', array( __CLASS__, 'get_auction_data' ) );
+
+		// Used by the Site Health check to confirm the live refresh endpoint is reachable.
+		add_action( 'wp_ajax_bafw_ping', array( __CLASS__, 'ping' ) );
+		add_action( 'wp_ajax_nopriv_bafw_ping', array( __CLASS__, 'ping' ) );
+	}
+
+	/**
+	 * Answer the Site Health reachability check.
+	 *
+	 * Returns the server time so a cached response can be told apart from a fresh one.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public static function ping() {
+		nocache_headers();
+
+		wp_send_json_success( array( 'time' => microtime( true ) ) );
 	}
 
 	/**
@@ -124,6 +142,8 @@ class Ajax {
 			$auctions[ $auction_id ] = array(
 				'price_html'        => $auction->get_price_html(),
 				'bid_count'         => $auction->get_bid_count(),
+				// Plain text: the front end writes it with textContent.
+				'bid_count_label'   => _n( 'bid placed', 'bids placed', $auction->get_bid_count(), 'bidra-auctions-for-woocommerce' ),
 				// The bid field shows the minimum in the visitor's currency.
 				'minimum_bid'       => (float) wc_format_decimal( bafw_display_amount( $auction->get_minimum_bid(), $auction ), wc_get_price_decimals() ),
 				// Plain text (no markup or entities): the front end writes it with textContent.
@@ -135,7 +155,17 @@ class Ajax {
 				'is_reserve_met'    => $auction->is_reserve_met(),
 				'has_reserve'       => $auction->has_reserve(),
 				'is_winning'        => $user_id > 0 && $auction->get_current_bidder() === $user_id,
+				'bid_direction'     => $auction->get_bid_direction(),
+				'quick_bids'        => bafw_get_quick_bids( $auction ),
+				'is_ending_soon'    => bafw_is_ending_soon( $auction ),
 			);
+
+			$status = $user_id > 0 ? bafw_get_bid_status( $auction, $user_id ) : '';
+			$labels = bafw_get_bid_status_labels();
+
+			// Plain text: the front end writes the label with textContent.
+			$auctions[ $auction_id ]['bid_status']       = $status;
+			$auctions[ $auction_id ]['bid_status_label'] = isset( $labels[ $status ] ) ? wp_strip_all_tags( html_entity_decode( $labels[ $status ], ENT_QUOTES, 'UTF-8' ) ) : '';
 		}
 
 		/**

@@ -115,7 +115,7 @@ class ProductType {
 		}
 
 		// Keep auctions off the main shop page when the store asks for it.
-		if ( is_shop() && 'yes' === get_option( 'bafw_hide_from_shop', 'no' ) ) {
+		if ( is_shop() && 'yes' === get_option( 'bafw_hide_from_shop', 'no' ) && ! self::get_main_query_status() ) {
 			$tax_query[] = array(
 				'taxonomy' => 'product_type',
 				'field'    => 'slug',
@@ -124,6 +124,13 @@ class ProductType {
 			);
 
 			return $tax_query;
+		}
+
+		// An explicit `?auction_status=` filter decides what is listed.
+		$status = self::get_main_query_status();
+
+		if ( $status ) {
+			return array_merge( $tax_query, self::get_status_tax_query( $status ) );
 		}
 
 		$hidden = array();
@@ -146,6 +153,67 @@ class ProductType {
 		}
 
 		return $tax_query;
+	}
+
+	/**
+	 * Get the auction status filter requested for the main shop or product archive query.
+	 *
+	 * @since 1.3.0
+	 * @return string `live`, `upcoming`, `ended`, or an empty string.
+	 */
+	public static function get_main_query_status() {
+		if ( is_admin() || ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() ) ) {
+			return '';
+		}
+
+		return bafw_get_requested_auction_status();
+	}
+
+	/**
+	 * Get the tax query clauses that limit a product query to auctions in one state.
+	 *
+	 * @param string $status `live`, `upcoming` or `ended`.
+	 *
+	 * @since 1.3.0
+	 * @return array[] Tax query clauses.
+	 */
+	public static function get_status_tax_query( $status ) {
+		$clauses = array(
+			array(
+				'taxonomy' => 'product_type',
+				'field'    => 'slug',
+				'terms'    => array( 'auction' ),
+			),
+		);
+
+		switch ( $status ) {
+			case 'live':
+				$clauses[] = array(
+					'taxonomy' => 'auction_visibility',
+					'field'    => 'slug',
+					'terms'    => array( 'finished', 'future' ),
+					'operator' => 'NOT IN',
+				);
+				break;
+
+			case 'upcoming':
+				$clauses[] = array(
+					'taxonomy' => 'auction_visibility',
+					'field'    => 'slug',
+					'terms'    => array( 'future' ),
+				);
+				break;
+
+			case 'ended':
+				$clauses[] = array(
+					'taxonomy' => 'auction_visibility',
+					'field'    => 'slug',
+					'terms'    => array( 'finished' ),
+				);
+				break;
+		}
+
+		return $clauses;
 	}
 
 	/**

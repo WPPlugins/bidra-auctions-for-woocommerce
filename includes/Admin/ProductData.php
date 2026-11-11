@@ -226,6 +226,36 @@ class ProductData {
 				</div>
 			<?php endif; ?>
 
+			<?php if ( $auction && 'auto-draft' !== $auction->get_status() && ! $auction->is_paid() ) : ?>
+				<div class="options_group bafw-auction-manage">
+					<?php if ( ! $auction->is_closed() && $auction->get_end_date() ) : ?>
+						<p class="form-field">
+							<label for="bafw_extend_by"><?php esc_html_e( 'Extend auction', 'bidra-auctions-for-woocommerce' ); ?></label>
+							<select id="bafw_extend_by" class="bafw-extend__select">
+								<?php foreach ( self::get_extend_options() as $bafw_seconds => $bafw_label ) : ?>
+									<option value="<?php echo esc_url( Actions::get_close_auction_url( $auction, 'extend', array( 'seconds' => $bafw_seconds ) ) ); ?>">
+										<?php echo esc_html( $bafw_label ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+							<a class="button bafw-extend__button" href="#"><?php esc_html_e( 'Extend', 'bidra-auctions-for-woocommerce' ); ?></a>
+							<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<?php echo wc_help_tip( __( 'Adds the selected time to the end of the auction. Bids are kept. Unsaved changes on this page are discarded.', 'bidra-auctions-for-woocommerce' ) ); ?>
+						</p>
+					<?php endif; ?>
+					<?php if ( $auction->get_bid_count() > 0 || $auction->is_closed() ) : ?>
+						<p class="form-field">
+							<label><?php esc_html_e( 'Restart auction', 'bidra-auctions-for-woocommerce' ); ?></label>
+							<a class="button bafw-restart-auction" href="<?php echo esc_url( Actions::get_close_auction_url( $auction, 'restart' ) ); ?>">
+								<?php esc_html_e( 'Restart without bids', 'bidra-auctions-for-woocommerce' ); ?>
+							</a>
+							<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<?php echo wc_help_tip( __( 'Starts the auction again from now, for the same length of time, without bids, winner or order. The current bids are archived as a previous listing and stay visible in the Bids tab. Unsaved changes on this page are discarded.', 'bidra-auctions-for-woocommerce' ) ); ?>
+						</p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+
 			<?php
 			/**
 			 * Fires at the end of the auction product data panel.
@@ -298,5 +328,30 @@ class ProductData {
 	 */
 	private static function to_input_value( $date ) {
 		return AuctionData::to_input_date( $date );
+	}
+
+	/**
+	 * Get the periods an auction can be extended by.
+	 *
+	 * @since 1.3.0
+	 * @return array Labels keyed by the number of seconds.
+	 */
+	public static function get_extend_options() {
+		/**
+		 * Filters the periods an auction can be extended by from the admin.
+		 *
+		 * @since 1.3.0
+		 * @param array $options Labels keyed by the number of seconds.
+		 */
+		return (array) apply_filters(
+			'bafw_extend_options',
+			array(
+				HOUR_IN_SECONDS     => __( '1 hour', 'bidra-auctions-for-woocommerce' ),
+				6 * HOUR_IN_SECONDS => __( '6 hours', 'bidra-auctions-for-woocommerce' ),
+				DAY_IN_SECONDS      => __( '1 day', 'bidra-auctions-for-woocommerce' ),
+				3 * DAY_IN_SECONDS  => __( '3 days', 'bidra-auctions-for-woocommerce' ),
+				WEEK_IN_SECONDS     => __( '7 days', 'bidra-auctions-for-woocommerce' ),
+			)
+		);
 	}
 }

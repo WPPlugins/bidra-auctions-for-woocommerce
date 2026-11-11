@@ -8,15 +8,17 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.1.0
+ * @version 1.3.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$bafw_is_winning = is_user_logged_in() && $auction->get_current_bidder() === get_current_user_id();
-$bafw_minimum    = $auction->get_minimum_bid();
+$bafw_minimum = $auction->get_minimum_bid();
+
+// Bids move up in a regular auction; add-ons may add auction types where they move down.
+$bafw_is_down = 'down' === $auction->get_bid_direction();
 
 // Follow the visitor's WooCommerce currency for the bid field (a currency switcher may change it).
 $bafw_decimals        = wc_get_price_decimals();
@@ -26,8 +28,10 @@ $bafw_price_format    = get_woocommerce_price_format();
 $bafw_symbol_first    = strpos( $bafw_price_format, '%1$s' ) < strpos( $bafw_price_format, '%2$s' );
 $bafw_currency_pos    = $bafw_symbol_first ? 'left' : 'right';
 $bafw_currency_symbol = bafw_get_currency_symbol();
+$bafw_quick_bids      = bafw_get_quick_bids( $auction );
+$bafw_terms_page_id   = bafw_is_terms_consent_required() ? bafw_get_terms_page_id() : 0;
 ?>
-<div class="bafw-auction" data-bafw-auction="<?php echo esc_attr( $auction->get_id() ); ?>">
+<div class="bafw-auction" data-bafw-auction="<?php echo esc_attr( $auction->get_id() ); ?>" data-bafw-direction="<?php echo esc_attr( $auction->get_bid_direction() ); ?>">
 
 	<div class="bafw-auction__summary">
 		<p class="bafw-auction__price" data-bafw-field="price_html">
@@ -35,8 +39,12 @@ $bafw_currency_symbol = bafw_get_currency_symbol();
 		</p>
 		<p class="bafw-auction__bids">
 			<span data-bafw-field="bid_count"><?php echo esc_html( number_format_i18n( $auction->get_bid_count() ) ); ?></span>
-			<?php esc_html_e( 'bids placed', 'bidra-auctions-for-woocommerce' ); ?>
+			<span data-bafw-field="bid_count_label"><?php echo esc_html( _n( 'bid placed', 'bids placed', $auction->get_bid_count(), 'bidra-auctions-for-woocommerce' ) ); ?></span>
 		</p>
+		<?php
+		// Where the logged-in bidder stands: winning, outbid, won or not won.
+		echo wp_kses_post( bafw_get_bid_status_html( $auction ) );
+		?>
 	</div>
 
 	<?php
@@ -92,18 +100,15 @@ $bafw_currency_symbol = bafw_get_currency_symbol();
 
 	<?php else : ?>
 
-		<?php if ( $bafw_is_winning ) : ?>
-			<p class="bafw-auction__winning woocommerce-message" data-bafw-field="winning_notice">
-				<?php esc_html_e( 'You are currently the highest bidder.', 'bidra-auctions-for-woocommerce' ); ?>
-			</p>
-		<?php endif; ?>
-
 		<form class="bafw-bid-form" method="post" action="<?php echo esc_url( get_permalink( $auction->get_id() ) ); ?>">
 			<p class="bafw-bid-form__hint">
 				<?php
 				printf(
-					/* translators: %s: the minimum acceptable bid. */
-					esc_html__( 'Enter %s or more', 'bidra-auctions-for-woocommerce' ),
+					$bafw_is_down
+						/* translators: %s: the highest acceptable bid. */
+						? esc_html__( 'Enter %s or less', 'bidra-auctions-for-woocommerce' )
+						/* translators: %s: the minimum acceptable bid. */
+						: esc_html__( 'Enter %s or more', 'bidra-auctions-for-woocommerce' ),
 					'<strong data-bafw-field="minimum_bid_html">' . esc_html( bafw_price_text( $bafw_minimum ) ) . '</strong>'
 				);
 				?>
@@ -123,7 +128,12 @@ $bafw_currency_symbol = bafw_get_currency_symbol();
 						name="bafw_bid_value"
 						id="bafw_bid_value"
 						value="<?php echo esc_attr( $bafw_minimum_value ); ?>"
-						min="<?php echo esc_attr( $bafw_minimum_value ); ?>"
+						<?php if ( $bafw_is_down ) : ?>
+							min="<?php echo esc_attr( $bafw_step ); ?>"
+							max="<?php echo esc_attr( $bafw_minimum_value ); ?>"
+						<?php else : ?>
+							min="<?php echo esc_attr( $bafw_minimum_value ); ?>"
+						<?php endif; ?>
 						data-bafw-field="minimum_bid_input"
 						step="<?php echo esc_attr( $bafw_step ); ?>"
 						inputmode="decimal"
@@ -137,6 +147,32 @@ $bafw_currency_symbol = bafw_get_currency_symbol();
 					<?php esc_html_e( 'Place bid', 'bidra-auctions-for-woocommerce' ); ?>
 				</button>
 			</div>
+
+			<?php if ( ! empty( $bafw_quick_bids ) ) : ?>
+				<div class="bafw-quick-bids" data-bafw-field="quick_bids" role="group" aria-label="<?php esc_attr_e( 'Quick bid amounts', 'bidra-auctions-for-woocommerce' ); ?>">
+					<span class="bafw-quick-bids__label"><?php esc_html_e( 'Quick bid:', 'bidra-auctions-for-woocommerce' ); ?></span>
+					<?php foreach ( $bafw_quick_bids as $bafw_quick_bid ) : ?>
+						<button type="button" class="bafw-quick-bids__button" data-bafw-quick-bid="<?php echo esc_attr( $bafw_quick_bid['value'] ); ?>">
+							<?php echo esc_html( $bafw_quick_bid['label'] ); ?>
+						</button>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $bafw_terms_page_id ) : ?>
+				<p class="bafw-bid-form__terms">
+					<label for="bafw_accept_terms">
+						<input type="checkbox" name="bafw_accept_terms" id="bafw_accept_terms" value="1" required />
+						<?php
+						printf(
+							/* translators: %s: link to the auction terms page. */
+							esc_html__( 'I have read and agree to the %s.', 'bidra-auctions-for-woocommerce' ),
+							'<a href="' . esc_url( get_permalink( $bafw_terms_page_id ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'auction terms', 'bidra-auctions-for-woocommerce' ) . '</a>'
+						);
+						?>
+					</label>
+				</p>
+			<?php endif; ?>
 
 			<input type="hidden" name="bafw_place_bid" value="<?php echo esc_attr( $auction->get_id() ); ?>" />
 			<?php wp_nonce_field( 'bafw_place_bid', 'bafw_bid_nonce' ); ?>

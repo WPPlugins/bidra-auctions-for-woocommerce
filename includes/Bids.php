@@ -13,10 +13,47 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
  * placeholders by {@see Bids::build_where()}, and the sort direction, which is chosen
  * from a two value allowlist.
  *
+ * Listings: an auction that is restarted or relisted starts a new "listing". Bids carry
+ * the listing they were placed in, so the bids of an earlier listing stay in the table as
+ * an archive without counting towards the running auction. Unless a query asks for
+ * `'listing' => 'all'`, only the bids of each auction's current listing are returned.
+ *
  * @since 1.0.0
  * @package BidraAuctionsForWooCommerce
  */
 class Bids {
+
+	/**
+	 * Auction IDs each user has bid on, cached for the request.
+	 *
+	 * @var array
+	 * @since 1.3.0
+	 */
+	private static $bidded_cache = array();
+
+	/**
+	 * Get the current listing number of an auction.
+	 *
+	 * @param int $auction_id Auction product ID.
+	 *
+	 * @since 1.3.0
+	 * @return int Listing number. 0 for an auction that was never restarted.
+	 */
+	public static function get_current_listing( $auction_id ) {
+		return absint( get_post_meta( absint( $auction_id ), '_bafw_listing', true ) );
+	}
+
+	/**
+	 * Forget the per-request caches.
+	 *
+	 * Called whenever bids are written or an auction starts a new listing.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public static function flush_cache() {
+		self::$bidded_cache = array();
+	}
 
 	/**
 	 * Insert a bid.
@@ -28,9 +65,11 @@ class Bids {
 	 *     @type int   $user_id    Bidder user ID.
 	 *     @type float $bid        Bid amount.
 	 *     @type int   $is_proxy   Optional. Whether the bid was placed automatically. Default 0.
+	 *     @type int   $listing    Optional. Listing the bid belongs to. Defaults to the auction's current listing.
 	 * }
 	 *
 	 * @since 1.0.0
+	 * @since 1.3.0 Added the `listing` argument.
 	 * @return int Inserted bid ID, or 0 on failure.
 	 */
 	public static function insert( $args ) {
@@ -43,6 +82,7 @@ class Bids {
 				'user_id'    => 0,
 				'bid'        => 0,
 				'is_proxy'   => 0,
+				'listing'    => null,
 			)
 		);
 
@@ -51,6 +91,7 @@ class Bids {
 			'user_id'      => absint( $args['user_id'] ),
 			'bid'          => (float) wc_format_decimal( $args['bid'] ),
 			'is_proxy'     => $args['is_proxy'] ? 1 : 0,
+			'listing'      => is_null( $args['listing'] ) ? self::get_current_listing( $args['auction_id'] ) : absint( $args['listing'] ),
 			'date_created' => current_time( 'mysql' ),
 		);
 
@@ -62,7 +103,7 @@ class Bids {
 		$inserted = $wpdb->insert(
 			Installer::get_bids_table(),
 			$data,
-			array( '%d', '%d', '%f', '%d', '%s' )
+			array( '%d', '%d', '%f', '%d', '%d', '%s' )
 		);
 
 		if ( ! $inserted ) {
@@ -70,6 +111,8 @@ class Bids {
 		}
 
 		$bid_id = (int) $wpdb->insert_id;
+
+		self::$bidded_cache = array();
 
 		/**
 		 * Fires after a bid row has been written to the database.
@@ -89,16 +132,20 @@ class Bids {
 	 * @param array $args {
 	 *     Optional. Query arguments.
 	 *
-	 *     @type int    $auction_id Filter by auction ID. Default 0 (no filter).
-	 *     @type int    $user_id    Filter by bidder ID. Default 0 (no filter).
-	 *     @type string $search     Search term matched against the bid amount. Default empty.
-	 *     @type string $orderby    Column to order by. Default `date_created`.
-	 *     @type string $order      Sort direction, `ASC` or `DESC`. Default `DESC`.
-	 *     @type int    $per_page   Number of rows to return. Use -1 for all. Default 20.
-	 *     @type int    $page       Page number. Default 1.
+	 *     @type int        $auction_id       Filter by auction ID. Default 0 (no filter).
+	 *     @type int        $user_id          Filter by bidder ID. Default 0 (no filter).
+	 *     @type string     $search           Search term matched against the bid amount. Default empty.
+	 *     @type string|int $listing          `current` for each auction's current listing, `all` for every
+	 *                                        listing, or a listing number. Default `current`.
+	 *     @type int[]      $exclude_auctions Auction IDs whose bids are left out. Default empty.
+	 *     @type string     $orderby          Column to order by. Default `date_created`.
+	 *     @type string     $order            Sort direction, `ASC` or `DESC`. Default `DESC`.
+	 *     @type int        $per_page         Number of rows to return. Use -1 for all. Default 20.
+	 *     @type int        $page             Page number. Default 1.
 	 * }
 	 *
 	 * @since 1.0.0
+	 * @since 1.3.0 Added the `listing` and `exclude_auctions` arguments.
 	 * @return object[] Array of bid rows.
 	 */
 	public static function query( $args = array() ) {
@@ -107,13 +154,15 @@ class Bids {
 		$args = wp_parse_args(
 			$args,
 			array(
-				'auction_id' => 0,
-				'user_id'    => 0,
-				'search'     => '',
-				'orderby'    => 'date_created',
-				'order'      => 'DESC',
-				'per_page'   => 20,
-				'page'       => 1,
+				'auction_id'       => 0,
+				'user_id'          => 0,
+				'search'           => '',
+				'listing'          => 'current',
+				'exclude_auctions' => array(),
+				'orderby'          => 'date_created',
+				'order'            => 'DESC',
+				'per_page'         => 20,
+				'page'             => 1,
 			)
 		);
 
@@ -121,6 +170,9 @@ class Bids {
 
 		$order = 'ASC' === strtoupper( $args['order'] ) ? 'ASC' : 'DESC';
 		$limit = '';
+
+		// Equal amounts are listed in the order they were placed: the earlier bid leads.
+		$tie_order = 'bid' === $args['orderby'] ? 'ASC' : $order;
 
 		// The placeholders are filled in this order: table name, the WHERE values built by
 		// build_where(), the ORDER BY column, and finally the LIMIT values.
@@ -144,7 +196,7 @@ class Bids {
 		// matched by construction above.
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$sql = $wpdb->prepare(
-			"SELECT * FROM %i WHERE {$where} ORDER BY %i {$order} {$limit}",
+			"SELECT * FROM %i WHERE {$where} ORDER BY %i {$order}, id {$tie_order} {$limit}",
 			$params
 		);
 
@@ -168,9 +220,11 @@ class Bids {
 		$args = wp_parse_args(
 			$args,
 			array(
-				'auction_id' => 0,
-				'user_id'    => 0,
-				'search'     => '',
+				'auction_id'       => 0,
+				'user_id'          => 0,
+				'search'           => '',
+				'listing'          => 'current',
+				'exclude_auctions' => array(),
 			)
 		);
 
@@ -213,7 +267,7 @@ class Bids {
 	}
 
 	/**
-	 * Get the highest bid placed on an auction.
+	 * Get the highest bid placed on an auction's current listing.
 	 *
 	 * @param int $auction_id Auction product ID.
 	 *
@@ -221,6 +275,61 @@ class Bids {
 	 * @return object|null Bid row, or null when the auction has no bids.
 	 */
 	public static function get_highest( $auction_id ) {
+		return self::get_extreme( $auction_id, 'DESC' );
+	}
+
+	/**
+	 * Get the lowest bid placed on an auction's current listing.
+	 *
+	 * @param int $auction_id Auction product ID.
+	 *
+	 * @since 1.3.0
+	 * @return object|null Bid row, or null when the auction has no bids.
+	 */
+	public static function get_lowest( $auction_id ) {
+		return self::get_extreme( $auction_id, 'ASC' );
+	}
+
+	/**
+	 * Get the bid that currently leads an auction.
+	 *
+	 * This is the highest bid for a regular auction. Add-ons that introduce other auction
+	 * types (for example reverse auctions, where the lowest bid leads) change it with the
+	 * `bafw_leading_bid` filter. The bidding engine derives the current bid and bidder
+	 * from this bid.
+	 *
+	 * @param int $auction_id Auction product ID.
+	 *
+	 * @since 1.3.0
+	 * @return object|null Bid row, or null when the auction has no bids.
+	 */
+	public static function get_leading( $auction_id ) {
+		$auction_id = absint( $auction_id );
+
+		/**
+		 * Filters the bid that currently leads an auction.
+		 *
+		 * @since 1.3.0
+		 * @param object|null $bid        Leading bid row (the highest bid), or null without bids.
+		 * @param int         $auction_id Auction product ID.
+		 */
+		$bid = apply_filters( 'bafw_leading_bid', self::get_highest( $auction_id ), $auction_id );
+
+		return is_object( $bid ) ? $bid : null;
+	}
+
+	/**
+	 * Get the highest or lowest bid of an auction's current listing.
+	 *
+	 * Ties go to the bid that was placed first.
+	 *
+	 * @param int    $auction_id Auction product ID.
+	 * @param string $order      `DESC` for the highest bid, `ASC` for the lowest.
+	 *
+	 * @since 1.3.0
+	 * @return object|null Bid row, or null when the auction has no bids.
+	 */
+	private static function get_extreme( $auction_id, $order ) {
 		global $wpdb;
 
 		$auction_id = absint( $auction_id );
@@ -229,12 +338,27 @@ class Bids {
 			return null;
 		}
 
+		$listing = self::get_current_listing( $auction_id );
+
+		if ( 'ASC' === $order ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE auction_id = %d AND listing = %d ORDER BY bid ASC, id ASC LIMIT 1',
+					Installer::get_bids_table(),
+					$auction_id,
+					$listing
+				)
+			);
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT * FROM %i WHERE auction_id = %d ORDER BY bid DESC, id ASC LIMIT 1',
+				'SELECT * FROM %i WHERE auction_id = %d AND listing = %d ORDER BY bid DESC, id ASC LIMIT 1',
 				Installer::get_bids_table(),
-				$auction_id
+				$auction_id,
+				$listing
 			)
 		);
 	}
@@ -269,6 +393,8 @@ class Bids {
 			return false;
 		}
 
+		self::$bidded_cache = array();
+
 		/**
 		 * Fires after a bid has been deleted.
 		 *
@@ -282,7 +408,7 @@ class Bids {
 	}
 
 	/**
-	 * Delete every bid placed on an auction.
+	 * Delete every bid placed on an auction, in every listing.
 	 *
 	 * @param int $auction_id Auction product ID.
 	 *
@@ -301,11 +427,13 @@ class Bids {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$deleted = $wpdb->delete( Installer::get_bids_table(), array( 'auction_id' => $auction_id ), array( '%d' ) );
 
+		self::$bidded_cache = array();
+
 		return absint( $deleted );
 	}
 
 	/**
-	 * Get the IDs of the auctions a user has bid on.
+	 * Get the IDs of the auctions a user has bid on, in their current listing.
 	 *
 	 * @param int $user_id Bidder user ID.
 	 *
@@ -321,20 +449,40 @@ class Bids {
 			return array();
 		}
 
+		if ( isset( self::$bidded_cache[ $user_id ] ) ) {
+			return self::$bidded_cache[ $user_id ];
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
-				'SELECT auction_id FROM %i WHERE user_id = %d GROUP BY auction_id ORDER BY MAX(date_created) DESC',
+				"SELECT auction_id FROM %i WHERE user_id = %d AND listing = ( SELECT COALESCE( MAX( CAST( pm.meta_value AS UNSIGNED ) ), 0 ) FROM %i pm WHERE pm.post_id = auction_id AND pm.meta_key = '_bafw_listing' ) GROUP BY auction_id ORDER BY MAX(date_created) DESC",
 				Installer::get_bids_table(),
-				$user_id
+				$user_id,
+				$wpdb->postmeta
 			)
 		);
 
-		return array_map( 'absint', (array) $ids );
+		self::$bidded_cache[ $user_id ] = array_map( 'absint', (array) $ids );
+
+		return self::$bidded_cache[ $user_id ];
 	}
 
 	/**
-	 * Get the number of distinct bidders on an auction.
+	 * Check whether a user has bid on an auction's current listing.
+	 *
+	 * @param int $auction_id Auction product ID.
+	 * @param int $user_id    Bidder user ID.
+	 *
+	 * @since 1.3.0
+	 * @return bool True when the user has placed at least one bid.
+	 */
+	public static function has_user_bid( $auction_id, $user_id ) {
+		return in_array( absint( $auction_id ), self::get_bidded_auction_ids( $user_id ), true );
+	}
+
+	/**
+	 * Get the number of distinct bidders on an auction's current listing.
 	 *
 	 * @param int $auction_id Auction product ID.
 	 *
@@ -353,13 +501,44 @@ class Bids {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$count = $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT COUNT(DISTINCT user_id) FROM %i WHERE auction_id = %d',
+				'SELECT COUNT(DISTINCT user_id) FROM %i WHERE auction_id = %d AND listing = %d',
 				Installer::get_bids_table(),
-				$auction_id
+				$auction_id,
+				self::get_current_listing( $auction_id )
 			)
 		);
 
 		return absint( $count );
+	}
+
+	/**
+	 * Get the IDs of the users who bid on an auction's current listing.
+	 *
+	 * @param int $auction_id Auction product ID.
+	 *
+	 * @since 1.3.0
+	 * @return int[] Array of user IDs.
+	 */
+	public static function get_bidder_ids( $auction_id ) {
+		global $wpdb;
+
+		$auction_id = absint( $auction_id );
+
+		if ( ! $auction_id ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT DISTINCT user_id FROM %i WHERE auction_id = %d AND listing = %d',
+				Installer::get_bids_table(),
+				$auction_id,
+				self::get_current_listing( $auction_id )
+			)
+		);
+
+		return array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
 	}
 
 	/**
@@ -373,17 +552,41 @@ class Bids {
 	private static function build_where( $args ) {
 		global $wpdb;
 
-		$where  = array( '1=1' );
-		$params = array();
+		$where   = array( '1=1' );
+		$params  = array();
+		$listing = isset( $args['listing'] ) ? $args['listing'] : 'current';
 
 		if ( ! empty( $args['auction_id'] ) ) {
 			$where[]  = 'auction_id = %d';
 			$params[] = absint( $args['auction_id'] );
 		}
 
+		if ( 'all' !== $listing ) {
+			if ( is_numeric( $listing ) ) {
+				$where[]  = 'listing = %d';
+				$params[] = absint( $listing );
+			} elseif ( ! empty( $args['auction_id'] ) ) {
+				$where[]  = 'listing = %d';
+				$params[] = self::get_current_listing( $args['auction_id'] );
+			} else {
+				// Several auctions at once: match each bid against its own auction's listing.
+				$where[]  = "listing = ( SELECT COALESCE( MAX( CAST( pm.meta_value AS UNSIGNED ) ), 0 ) FROM %i pm WHERE pm.post_id = auction_id AND pm.meta_key = '_bafw_listing' )";
+				$params[] = $wpdb->postmeta;
+			}
+		}
+
 		if ( ! empty( $args['user_id'] ) ) {
 			$where[]  = 'user_id = %d';
 			$params[] = absint( $args['user_id'] );
+		}
+
+		if ( ! empty( $args['exclude_auctions'] ) ) {
+			$exclude = array_values( array_filter( array_map( 'absint', (array) $args['exclude_auctions'] ) ) );
+
+			if ( ! empty( $exclude ) ) {
+				$where[] = 'auction_id NOT IN (' . implode( ', ', array_fill( 0, count( $exclude ), '%d' ) ) . ')';
+				$params  = array_merge( $params, $exclude );
+			}
 		}
 
 		if ( ! empty( $args['search'] ) ) {

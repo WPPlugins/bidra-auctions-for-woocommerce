@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.0.0
+ * @version 1.3.0
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -21,8 +21,11 @@ $bafw_seconds   = $bafw_scheduled ? $auction->get_seconds_to_start() : $auction-
 if ( $bafw_seconds < 1 ) {
 	return;
 }
+
+// Below this many seconds the countdown is highlighted as urgent. Not used before the start.
+$bafw_urgent = $bafw_scheduled ? 0 : bafw_get_ending_soon_seconds();
 ?>
-<div class="bafw-countdown-wrap">
+<div class="bafw-countdown-wrap" data-bafw-auction="<?php echo esc_attr( $auction->get_id() ); ?>">
 	<span class="bafw-countdown__label">
 		<?php
 		echo $bafw_scheduled
@@ -31,9 +34,10 @@ if ( $bafw_seconds < 1 ) {
 		?>
 	</span>
 	<span
-		class="bafw-countdown"
+		class="bafw-countdown<?php echo $bafw_urgent && $bafw_seconds <= $bafw_urgent ? ' bafw-countdown--urgent' : ''; ?>"
 		data-bafw-countdown
 		data-seconds="<?php echo esc_attr( $bafw_seconds ); ?>"
-		aria-live="polite"
+		data-urgent="<?php echo esc_attr( $bafw_urgent ); ?>"
+		role="timer"
 	><?php echo esc_html( bafw_format_duration( $bafw_seconds ) ); ?></span>
 </div>
