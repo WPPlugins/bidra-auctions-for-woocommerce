@@ -72,14 +72,14 @@ class Notices {
 	public function get_notices() {
 		$notices = array(
 			array(
-				'id'          => 'halloween_sale_2026',
+				'id'          => 'black_friday_sale_2026',
 				'type'        => 'promotional',
-				'title'       => __( '🎃 Halloween Sale - Flat 60% OFF Bidra Auctions Pro!', 'bidra-auctions-for-woocommerce' ),
-				'description' => __( 'Get 60% off <strong>Bidra Auctions Pro</strong> with code "<strong>SPOOKY60</strong>". Unlock proxy bidding, sealed-bid auctions, anti-sniping, automatic relisting, payment deadlines, auction reports and more. Hurry, the offer ends on Halloween!', 'bidra-auctions-for-woocommerce' ),
-				'button_text' => __( 'Claim Flat 60% Off Now', 'bidra-auctions-for-woocommerce' ),
-				'button_url'  => 'https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/?utm_source=plugin&utm_medium=notice&utm_campaign=halloween-sale&discount=SPOOKY60',
-				'start_date'  => '2026-10-17',
-				'end_date'    => '2026-10-31',
+				'title'       => __( '🖤 Black Friday Mega Sale - Flat 70% OFF Bidra Auctions Pro!', 'bidra-auctions-for-woocommerce' ),
+				'description' => __( 'Get a massive 70% OFF everything at BeautifulPlugins! Use code "<strong>MEGASALE70</strong>" at checkout to unlock your discount across all premium plugins. Don’t miss out! The Mega Sale ends December 1, 2026, at 11:59 PM.', 'bidra-auctions-for-woocommerce' ),
+				'button_text' => __( 'Claim Flat 70% Off Now', 'bidra-auctions-for-woocommerce' ),
+				'button_url'  => 'https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/?utm_source=plugin&utm_medium=notice&utm_campaign=black-friday-mega-sale&discount=MEGASALE70',
+				'start_date'  => '2026-11-06',
+				'end_date'    => '2026-12-01',
 				'remind_days' => 2,
 				'hide_if_pro' => true,
 			),

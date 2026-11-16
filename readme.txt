@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, charity auction
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -307,6 +307,9 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.3.1 =
+* Update: Replaced the Halloween notice with the Black Friday Mega Sale notice — flat 70% OFF Bidra Auctions Pro with code MEGASALE70, until 1 December 2026. Hidden while Bidra Auctions Pro is active.
+
 = 1.3.0 =
 * New: Quick-bid buttons under the bid field — one-click amounts for the next bid, one increment further and four increments further, in the shopper's currency.
 * New: Bid confirmation step ("Confirm your bid of …?") shown inside the bid form before a bid is placed. On by default; switch it off in the settings.
@@ -386,6 +389,9 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Adds the Black Friday Mega Sale notice (70% OFF Bidra Auctions Pro), shown only when Pro is not active.
 
 = 1.3.0 =
 A big bidder-experience release: quick bids, bid confirmation, status badges, blocks, block-theme support, CSV import, privacy tools and more. Bidra Auctions Pro users: update Pro to 1.3.0 at the same time.
