@@ -4,7 +4,7 @@ Tags: auction, woocommerce auction, bidding, auction plugin, charity auction
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -307,6 +307,10 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.3.3 =
+* Fix: The "Pay for your auction" link in the auction won email (and the Pro payment reminder) was a relative link to admin-ajax.php when the auction closed during a bid, so mail clients could not open it. It is now a full link to the auction page.
+* Fix: The WooCommerce email preview showed a critical error for the auction emails. They now preview with the most recent auction, or a sample auction when the store has none.
+
 = 1.3.1 =
 * Update: Replaced the Halloween notice with the Black Friday Mega Sale notice — flat 70% OFF Bidra Auctions Pro with code MEGASALE70, until 1 December 2026. Hidden while Bidra Auctions Pro is active.
 

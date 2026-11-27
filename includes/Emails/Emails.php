@@ -19,8 +19,28 @@ class Emails {
 	 */
 	public function __construct() {
 		add_filter( 'woocommerce_email_classes', array( $this, 'register_emails' ) );
+		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'prepare_preview' ) );
 
 		$this->register_triggers();
+	}
+
+	/**
+	 * Give the auction emails an auction to render in the WooCommerce email preview.
+	 *
+	 * The preview renders an email without triggering it, so the auction the templates
+	 * expect is never set and they would fail on a missing object.
+	 *
+	 * @param \WC_Email $email Email being previewed.
+	 *
+	 * @since 1.3.3
+	 * @return \WC_Email Email ready for the preview.
+	 */
+	public function prepare_preview( $email ) {
+		if ( $email instanceof AbstractAuctionEmail ) {
+			$email->set_up_preview();
+		}
+
+		return $email;
 	}
 
 	/**

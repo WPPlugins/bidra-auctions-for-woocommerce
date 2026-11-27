@@ -201,6 +201,66 @@ abstract class AbstractAuctionEmail extends \WC_Email {
 	}
 
 	/**
+	 * Set up the email for the WooCommerce email preview.
+	 *
+	 * Uses the most recent auction on the site so the preview shows real names and links,
+	 * or a sample auction that is never saved when the site has no auctions yet.
+	 *
+	 * @since 1.3.3
+	 * @return void
+	 */
+	public function set_up_preview() {
+		if ( $this->auction ) {
+			return;
+		}
+
+		$ids     = get_posts(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+					array(
+						'taxonomy' => 'product_type',
+						'field'    => 'slug',
+						'terms'    => 'auction',
+					),
+				),
+			)
+		);
+		$auction = $ids ? bafw_get_auction( $ids[0] ) : null;
+
+		if ( ! $auction ) {
+			$auction = new AuctionProduct();
+			$auction->set_name( __( 'Vintage pocket watch', 'bidra-auctions-for-woocommerce' ) );
+			$auction->set_status( 'publish' );
+			$auction->set_start_price( 50 );
+			$auction->set_reserve_price( 120 );
+			$auction->set_bid_increment( 5 );
+			$auction->set_current_bid( 100 );
+			$auction->set_bid_count( 6 );
+			$auction->set_end_date( wp_date( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) );
+		}
+
+		/**
+		 * Filters the auction shown in the WooCommerce email preview.
+		 *
+		 * @since 1.3.3
+		 * @param AuctionProduct       $auction Auction product object.
+		 * @param AbstractAuctionEmail $email   Email being previewed.
+		 */
+		$auction = apply_filters( 'bafw_email_preview_auction', $auction, $this );
+
+		$this->auction = $auction;
+		$this->amount  = $auction->get_auction_price();
+
+		$this->placeholders['{auction_title}'] = $auction->get_name();
+		$this->placeholders['{auction_price}'] = bafw_price_text( $this->amount, array( 'convert' => false ) );
+		$this->placeholders['{site_title}']    = $this->get_blogname();
+	}
+
+	/**
 	 * Get the email address of a user.
 	 *
 	 * @param int $user_id User ID.

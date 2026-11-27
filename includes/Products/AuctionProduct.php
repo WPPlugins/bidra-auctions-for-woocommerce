@@ -897,8 +897,11 @@ class AuctionProduct extends \WC_Product {
 	 * @return string Add to cart URL.
 	 */
 	public function add_to_cart_url() {
+		// Build on the permalink, not the current request: the URL also goes into emails that
+		// are often sent during AJAX or cron requests, where the current URL would point at
+		// admin-ajax.php or wp-cron.php, and is relative so mail clients cannot resolve it.
 		$url = $this->is_purchasable() && $this->is_in_stock()
-			? remove_query_arg( 'added-to-cart', add_query_arg( 'add-to-cart', $this->get_id() ) )
+			? add_query_arg( 'add-to-cart', $this->get_id(), $this->get_permalink() )
 			: $this->get_permalink();
 
 		/**
