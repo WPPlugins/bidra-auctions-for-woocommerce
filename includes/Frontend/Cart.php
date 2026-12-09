@@ -60,6 +60,20 @@ class Cart {
 			return false;
 		}
 
+		// The pay link in the won email works for logged-out visitors too: ask them to log in.
+		if ( ! is_user_logged_in() && $auction->get_winner_id() ) {
+			wc_add_notice(
+				sprintf(
+					/* translators: %s: login URL. */
+					__( 'Please <a href="%s">log in</a> to pay for the auction you won.', 'bidra-auctions-for-woocommerce' ),
+					esc_url( wp_login_url( $auction->get_pay_url() ) )
+				),
+				'notice'
+			);
+
+			return false;
+		}
+
 		if ( ! $auction->is_winner() ) {
 			wc_add_notice( __( 'Only the winning bidder can purchase this auction.', 'bidra-auctions-for-woocommerce' ), 'error' );
 

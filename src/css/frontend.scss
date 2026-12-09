@@ -1,0 +1,442 @@
+/* Bidra Auctions for WooCommerce — storefront styles. */
+
+.bafw-auction {
+	margin: 0 0 1.5rem;
+
+	&__summary {
+		margin-bottom: 0.75rem;
+	}
+
+	&__price {
+		font-size: 1.25rem;
+		margin: 0 0 0.25rem;
+
+		.bafw-price-label {
+			font-size: 0.9rem;
+			font-weight: 400;
+			opacity: 0.75;
+		}
+	}
+
+	&__bids {
+		font-size: 0.9rem;
+		margin: 0;
+		opacity: 0.75;
+	}
+
+	&__winning {
+		margin-bottom: 1rem;
+	}
+}
+
+.bafw-auction-dates {
+	margin: 0 0 1rem;
+
+	&__item {
+		margin: 0 0 0.25rem;
+	}
+
+	&__label {
+		font-weight: 600;
+		margin-inline-end: 0.35rem;
+	}
+}
+
+.bafw-countdown-wrap {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 1rem;
+}
+
+.bafw-countdown {
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+
+	&--ended {
+		opacity: 0.6;
+	}
+}
+
+.bafw-reserve {
+	font-size: 0.9rem;
+	margin: 0 0 1rem;
+
+	&--met::before {
+		content: "\2714";
+		margin-inline-end: 0.35rem;
+	}
+
+	&--not-met::before {
+		content: "\2716";
+		margin-inline-end: 0.35rem;
+	}
+}
+
+.bafw-bid-form {
+	margin: 0 0 1rem;
+
+	&__hint {
+		font-size: 0.9rem;
+		margin: 0 0 0.5rem;
+	}
+
+	&__row {
+		align-items: stretch;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	&__field {
+		align-items: center;
+		display: flex;
+		flex: 1 1 8rem;
+		gap: 0.35rem;
+		min-width: 8rem;
+	}
+
+	&__input {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: 100%;
+	}
+
+	&__currency {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+}
+
+.bafw-add-to-cart {
+	margin: 0 0 1.5rem;
+
+	&__price {
+		margin: 0 0 0.5rem;
+	}
+}
+
+.bafw-watchlist {
+	margin: 0 0 1rem;
+
+	&__toggle {
+		background: none;
+		border: 0;
+		color: inherit;
+		cursor: pointer;
+		font-size: 0.9rem;
+		padding: 0;
+		text-decoration: underline;
+
+		&.is-watching .bafw-watchlist__icon {
+			opacity: 1;
+		}
+	}
+
+	&__icon {
+		margin-inline-end: 0.35rem;
+		opacity: 0.4;
+	}
+}
+
+.bafw-badge {
+	border-radius: 2px;
+	display: inline-block;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1;
+	padding: 0.35em 0.6em;
+	text-transform: uppercase;
+
+	// Colours are custom properties, so a theme can restyle a badge with one line of CSS.
+	&--running,
+	&--live {
+		background: var(--bafw-badge-live-bg, #2271b1);
+		color: var(--bafw-badge-live-color, #fff);
+	}
+
+	&--scheduled,
+	&--starts-soon {
+		background: var(--bafw-badge-starts-soon-bg, #dba617);
+		color: var(--bafw-badge-starts-soon-color, #1d2327);
+	}
+
+	&--ending-soon {
+		background: var(--bafw-badge-ending-soon-bg, #d63638);
+		color: var(--bafw-badge-ending-soon-color, #fff);
+	}
+
+	&--sold {
+		background: var(--bafw-badge-sold-bg, #00a32a);
+		color: var(--bafw-badge-sold-color, #fff);
+	}
+
+	&--ended {
+		background: var(--bafw-badge-ended-bg, #8c8f94);
+		color: var(--bafw-badge-ended-color, #fff);
+	}
+
+	&--no-reserve {
+		background: var(--bafw-badge-no-reserve-bg, #f0f6fc);
+		color: var(--bafw-badge-no-reserve-color, #0a4b78);
+	}
+
+	&--reserve-met {
+		background: var(--bafw-badge-reserve-met-bg, #edfaef);
+		color: var(--bafw-badge-reserve-met-color, #005c12);
+	}
+}
+
+.bafw-badges {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin: 0 0 0.35rem;
+	position: relative;
+	z-index: 1;
+}
+
+.bafw-bid-status {
+	border-radius: 2px;
+	display: inline-block;
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 1.2;
+	padding: 0.3em 0.6em;
+
+	&[hidden] {
+		display: none;
+	}
+
+	&--winning,
+	&--won {
+		background: var(--bafw-status-winning-bg, #edfaef);
+		color: var(--bafw-status-winning-color, #005c12);
+	}
+
+	&--outbid {
+		animation: bafw-attention 0.6s ease-out 1;
+		background: var(--bafw-status-outbid-bg, #fcf0f1);
+		color: var(--bafw-status-outbid-color, #8a2424);
+	}
+
+	&--lost {
+		background: var(--bafw-status-lost-bg, #f0f0f1);
+		color: var(--bafw-status-lost-color, #50575e);
+	}
+
+	.bafw-badges & {
+		font-size: 0.7rem;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		padding: 0.35em 0.6em;
+		text-transform: uppercase;
+	}
+
+	.bafw-auction__summary & {
+		margin-top: 0.5rem;
+	}
+}
+
+.bafw-quick-bids {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0.6rem 0 0;
+
+	&[hidden] {
+		display: none;
+	}
+
+	&__label {
+		font-size: 0.85rem;
+		opacity: 0.75;
+	}
+
+	&__button {
+		background: transparent;
+		border: 1px solid currentcolor;
+		border-radius: 999px;
+		color: inherit;
+		cursor: pointer;
+		font-size: 0.85rem;
+		line-height: 1.2;
+		padding: 0.3em 0.8em;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--bafw-quick-bid-hover-bg, rgba(0, 0, 0, 0.06));
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: 2px;
+		}
+	}
+}
+
+.bafw-bid-form {
+
+	&__terms {
+		font-size: 0.9rem;
+		margin: 0.75rem 0 0;
+
+		input {
+			margin-inline-end: 0.35rem;
+		}
+	}
+
+	// While the bidder confirms, the field and buttons step back.
+	&--confirming &__row,
+	&--confirming .bafw-quick-bids {
+		opacity: 0.45;
+		pointer-events: none;
+	}
+}
+
+.bafw-bid-confirm {
+	align-items: center;
+	border: 1px solid currentcolor;
+	border-radius: 4px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
+	padding: 0.75rem 1rem;
+
+	&__message {
+		flex: 1 1 100%;
+		font-weight: 700;
+		margin: 0;
+	}
+}
+
+.bafw-countdown--urgent {
+	color: var(--bafw-urgent-color, #d63638);
+}
+
+.bafw-local-time {
+	display: block;
+	font-size: 0.85rem;
+	opacity: 0.75;
+}
+
+.bafw-auction-dates__calendar {
+	font-size: 0.9rem;
+}
+
+.bafw-watchers {
+	font-size: 0.9rem;
+	margin: 0 0 1rem;
+	opacity: 0.85;
+}
+
+.bafw-account__paid {
+	display: block;
+	font-size: 0.8rem;
+	margin-top: 0.25rem;
+
+	&--yes {
+		color: var(--bafw-status-winning-color, #005c12);
+	}
+}
+
+.bafw-status-filter {
+	margin: 0 0 1.5rem;
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	li.is-active a {
+		font-weight: 700;
+		text-decoration: none;
+	}
+}
+
+@keyframes bafw-attention {
+
+	0% {
+		transform: scale(1);
+	}
+
+	50% {
+		transform: scale(1.06);
+	}
+
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.bafw-bid-status--outbid {
+		animation: none;
+	}
+}
+
+.bafw-loop-countdown {
+	display: block;
+	font-size: 0.8rem;
+	margin: 0.25rem 0;
+
+	&__label {
+		margin-inline-end: 0.25rem;
+		opacity: 0.7;
+	}
+}
+
+.bafw-history {
+	&__row--highest {
+		font-weight: 600;
+	}
+
+	&__badge {
+		background: #00a32a;
+		border-radius: 2px;
+		color: #fff;
+		display: inline-block;
+		font-size: 0.7rem;
+		font-weight: 700;
+		margin-inline-start: 0.5rem;
+		padding: 0.2em 0.5em;
+		text-transform: uppercase;
+	}
+}
+
+.bafw-account {
+	&__nav {
+		margin: 0 0 1.5rem;
+
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+
+		li.is-active a {
+			font-weight: 700;
+			text-decoration: none;
+		}
+	}
+}
+
+.bafw-auctions {
+	.bafw-badge {
+		position: relative;
+		z-index: 1;
+	}
+}

@@ -2,9 +2,9 @@
 Contributors: beautifulplugins
 Tags: auction, woocommerce auction, bidding, auction plugin, charity auction
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -197,7 +197,7 @@ Bidding:
 
 * **Maximum bid amount** — the highest amount a single bid may be, to catch mistyped bids.
 * **Buy It Now** — keep Buy It Now available after bidding has started, or withdraw it with the first bid.
-* **Raising your own bid** — allow or block the current highest bidder from bidding against themselves.
+* **Increase a winning bid** — let the highest bidder raise their own winning bid, or tell them they are already winning.
 * **Bidder privacy** — mask bidder names in the public bid history, for example `B*******e`.
 * **Watchlist** — let customers save auctions, and optionally show how many people are watching.
 * **Quick bids** — show one-click bid amounts under the bid field.
@@ -266,7 +266,7 @@ Yes. Enable **Bidder privacy** under **WooCommerce → Auctions → Settings** a
 
 = Can I bid on my own auction? =
 
-No. Self bidding inflates the price artificially and is blocked by default. Developers can change this with the `bafw_can_bid_on_own_auction` filter.
+No. Self bidding (shill bidding) artificially inflates the price, so the seller of an auction can never bid on it. This rule cannot be turned off.
 
 = Can I extend or restart an auction? =
 
@@ -307,6 +307,15 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 7. My Account → Auctions.
 
 == Changelog ==
+= 1.3.4 =
+* Tweak: Sellers can never bid on their own auctions. The `bafw_can_bid_on_own_auction` filter has been removed, and the product author, the seller and the marketplace vendor are all blocked from bidding.
+* Tweak: The human-readable JavaScript and SCSS source files are now included in the plugin's `src/` directory. See "Source Code" at the bottom of this readme.
+* Tweak: Escaped the My Account "Auctions" page title.
+* Tweak: Renamed the "Raising your own bid" setting to "Increase a winning bid" and clarified its description. It works the same as before.
+* Tweak: The "Pay for your auction" link in the won email now always adds the auction to the cart, also when the auction closed on a schedule (it used to open the auction page). A winner who opens it while logged out is asked to log in.
+* Dev: `get_pay_url()` method and `bafw_auction_pay_url` filter for the winner's pay link.
+* Dev: `bafw_winners_row_actions` and `bafw_winners_payment_column` filters for the Winners tab; `bafw_account_auction_status`, `bafw_account_auction_actions` and `bafw_after_auction_add_to_cart_form` actions. Updated templates: `emails/bafw-auction-won.php` (and plain), `myaccount/auctions.php`, `single-product/add-to-cart/auction.php`.
+
 = 1.3.3 =
 * Fix: The "Pay for your auction" link in the auction won email (and the Pro payment reminder) was a relative link to admin-ajax.php when the auction closed during a bid, so mail clients could not open it. It is now a full link to the auction page.
 * Fix: The WooCommerce email preview showed a critical error for the auction emails. They now preview with the most recent auction, or a sample auction when the store has none.
@@ -394,6 +403,9 @@ Only if you ask for it. Enable **Remove data on uninstall** in the settings befo
 
 == Upgrade Notice ==
 
+= 1.3.4 =
+The winner's pay link in emails now always goes straight to the cart. Bidra Auctions Pro users: update Pro to 1.3.1 for the new payment deadline tools.
+
 = 1.3.1 =
 Adds the Black Friday Mega Sale notice (70% OFF Bidra Auctions Pro), shown only when Pro is not active.
 
@@ -458,7 +470,6 @@ The plugin makes no external HTTP requests, loads no remote assets, sets no cook
 * `bafw_minimum_bid` — `( $minimum, $auction )` the lowest acceptable next bid.
 * `bafw_bid_increment` — `( $increment, $auction )`.
 * `bafw_max_bid_amount` — `( $amount )` the single-bid ceiling.
-* `bafw_can_bid_on_own_auction` — `( false, $auction, $user_id )` allow sellers to bid on their own listings.
 * `bafw_is_purchasable` — `( $purchasable, $auction )`.
 * `bafw_is_buy_now_available` — `( $available, $auction )`.
 * `bafw_cart_item_price` — `( $price, $auction )`.
@@ -483,3 +494,14 @@ Found a bug or have an idea? Open a thread in the [support forum](https://wordpr
 == Credits ==
 
 Built and maintained by [BeautifulPlugins](https://beautifulplugins.com).
+
+== Source Code ==
+
+All human-readable source files are included in the `src/` directory of this plugin: JavaScript in `src/js/` and SCSS in `src/css/`. The compiled and minified files the plugin loads are in the `assets/` directory (`assets/js/` and `assets/css/`).
+
+To build the assets from source, install Node.js 24 or later and run these commands in the plugin directory:
+
+1. `npm install`
+2. `npm run build` (or `npm run start` to rebuild while you edit)
+
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) with the `package.json` and `webpack.config.js` files included in the plugin.

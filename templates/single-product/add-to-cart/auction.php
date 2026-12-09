@@ -11,7 +11,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.1.0
+ * @version 1.3.4
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
  */
@@ -37,8 +37,8 @@ $bafw_is_buy_now = $auction->is_buy_now_available();
 		</p>
 	<?php endif; ?>
 
-	<form class="cart" action="<?php echo esc_url( apply_filters( 'woocommerce_add_to_cart_form_action', $auction->get_permalink() ) ); ?>" method="post" enctype="multipart/form-data">
-		<?php do_action( 'woocommerce_before_add_to_cart_button' ); ?>
+	<form class="cart" action="<?php echo esc_url( apply_filters( 'woocommerce_add_to_cart_form_action', $auction->get_permalink() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook. ?>" method="post" enctype="multipart/form-data">
+		<?php do_action( 'woocommerce_before_add_to_cart_button' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook. ?>
 
 		<input type="hidden" name="add-to-cart" value="<?php echo esc_attr( $auction->get_id() ); ?>" />
 		<input type="hidden" name="quantity" value="1" />
@@ -47,6 +47,18 @@ $bafw_is_buy_now = $auction->is_buy_now_available();
 			<?php echo esc_html( $auction->single_add_to_cart_text() ); ?>
 		</button>
 
-		<?php do_action( 'woocommerce_after_add_to_cart_button' ); ?>
+		<?php do_action( 'woocommerce_after_add_to_cart_button' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook. ?>
 	</form>
+
+	<?php
+	/**
+	 * Fires after the auction add to cart form (the winner's pay button or Buy It Now).
+	 *
+	 * Use it for content that has its own form, which cannot sit inside the cart form.
+	 *
+	 * @since 1.3.4
+	 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction Auction product object.
+	 */
+	do_action( 'bafw_after_auction_add_to_cart_form', $auction );
+	?>
 </div>

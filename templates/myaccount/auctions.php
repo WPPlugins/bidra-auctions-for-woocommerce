@@ -8,7 +8,7 @@
  * @see https://woocommerce.com/document/template-structure/
  * @package BidraAuctionsForWooCommerce/Templates
  * @since 1.0.0
- * @version 1.3.0
+ * @version 1.3.4
  *
  * @var array  $views       Available views, keyed by slug.
  * @var string $current     Slug of the view being displayed.
@@ -125,6 +125,16 @@ $bafw_custom_view = ! empty( $custom_view );
 										?>
 									</span>
 								<?php endif; ?>
+								<?php
+								/**
+								 * Fires after the bid status of an auction in the My Account auction lists.
+								 *
+								 * @since 1.3.4
+								 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $bafw_auction Auction product object.
+								 * @param string                                               $current      Slug of the view being displayed.
+								 */
+								do_action( 'bafw_account_auction_status', $bafw_auction, $current );
+								?>
 							<?php elseif ( $bafw_auction->is_closed() ) : ?>
 								<?php esc_html_e( 'Ended', 'bidra-auctions-for-woocommerce' ); ?>
 							<?php elseif ( $bafw_auction->is_scheduled() ) : ?>
@@ -150,6 +160,16 @@ $bafw_custom_view = ! empty( $custom_view );
 									<?php esc_html_e( 'View', 'bidra-auctions-for-woocommerce' ); ?>
 								</a>
 							<?php endif; ?>
+							<?php
+							/**
+							 * Fires after the action buttons of an auction in the My Account auction lists.
+							 *
+							 * @since 1.3.4
+							 * @param \BidraAuctionsForWooCommerce\Products\AuctionProduct $bafw_auction Auction product object.
+							 * @param string                                               $current      Slug of the view being displayed.
+							 */
+							do_action( 'bafw_account_auction_actions', $bafw_auction, $current );
+							?>
 						</td>
 					</tr>
 				<?php endforeach; ?>

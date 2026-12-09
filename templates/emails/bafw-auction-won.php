@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.3.0
+ * @version 1.3.4
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Winning bid.
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-do_action( 'woocommerce_email_header', $email_heading, $email );
+do_action( 'woocommerce_email_header', $email_heading, $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
 ?>
 
 <p>
@@ -46,10 +46,10 @@ do_action( 'bafw_email_auction_details', $auction, $email, false );
 <p><?php esc_html_e( 'Complete your purchase to secure the item.', 'bidra-auctions-for-woocommerce' ); ?></p>
 
 <p>
-	<a href="<?php echo esc_url( $auction->add_to_cart_url() ); ?>">
+	<a href="<?php echo esc_url( $auction->get_pay_url() ); ?>">
 		<?php esc_html_e( 'Pay for your auction', 'bidra-auctions-for-woocommerce' ); ?>
 	</a>
 </p>
 
 <?php
-do_action( 'woocommerce_email_footer', $email );
+do_action( 'woocommerce_email_footer', $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.

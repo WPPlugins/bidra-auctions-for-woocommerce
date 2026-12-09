@@ -2,42 +2,42 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bidra Auctions for WooCommerce 1.3.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T04:25:49+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-09T15:01:01+00:00\n"
+"Project-Id-Version: Bidra Auctions for WooCommerce 1.3.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bidra-auctions-for-woocommerce\n"
 "X-Domain: bidra-auctions-for-woocommerce\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: bidra-auctions-for-woocommerce.php
+#: bidra-auctions-for-woocommerce.php:3
 #: includes/Plugin.php:237
 #: includes/Privacy.php:89
 msgid "Bidra Auctions for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: bidra-auctions-for-woocommerce.php
+#: bidra-auctions-for-woocommerce.php:4
 msgid "https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/"
 msgstr ""
 
 #. Description of the plugin
-#: bidra-auctions-for-woocommerce.php
+#: bidra-auctions-for-woocommerce.php:5
 msgid "Bidra Auctions for WooCommerce is a plugin that allows you to create and manage auctions on your WooCommerce store. With this plugin, you can easily set up auction products, manage bids, and provide a seamless auction experience for your customers."
 msgstr ""
 
 #. Author of the plugin
-#: bidra-auctions-for-woocommerce.php
+#: bidra-auctions-for-woocommerce.php:9
 msgid "BeautifulPlugins"
 msgstr ""
 
 #. Author URI of the plugin
-#: bidra-auctions-for-woocommerce.php
+#: bidra-auctions-for-woocommerce.php:10
 msgid "https://beautifulplugins.com"
 msgstr ""
 
@@ -148,7 +148,7 @@ msgid "Ending within 24 hours"
 msgstr ""
 
 #: includes/Admin/DashboardWidget.php:167
-#: includes/Admin/ListTables/WinnersTable.php:215
+#: includes/Admin/ListTables/WinnersTable.php:227
 #: templates/myaccount/auctions.php:124
 msgid "Awaiting payment"
 msgstr ""
@@ -221,7 +221,7 @@ msgid "Previous listing"
 msgstr ""
 
 #: includes/Admin/ListTables/BidsTable.php:195
-#: includes/Admin/ListTables/WinnersTable.php:143
+#: includes/Admin/ListTables/WinnersTable.php:155
 msgid "Deleted user"
 msgstr ""
 
@@ -243,7 +243,7 @@ msgstr ""
 #: includes/functions.php:678
 #: includes/functions.php:1045
 #: templates/myaccount/auctions.php:93
-#: templates/myaccount/auctions.php:129
+#: templates/myaccount/auctions.php:139
 msgid "Ended"
 msgstr ""
 
@@ -256,21 +256,21 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:133
+#: includes/Admin/ListTables/WinnersTable.php:145
 msgid "Sold outside the store"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:137
+#: includes/Admin/ListTables/WinnersTable.php:149
 #: includes/functions.php:111
 msgid "Guest"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:214
+#: includes/Admin/ListTables/WinnersTable.php:226
 #: templates/myaccount/auctions.php:123
 msgid "Paid"
 msgstr ""
 
-#: includes/Admin/ListTables/WinnersTable.php:226
+#: includes/Admin/ListTables/WinnersTable.php:247
 msgid "No auctions have been won yet."
 msgstr ""
 
@@ -481,7 +481,7 @@ msgstr ""
 
 #: includes/Admin/Products.php:143
 #: includes/functions.php:88
-#: templates/myaccount/auctions.php:133
+#: templates/myaccount/auctions.php:143
 msgid "Running"
 msgstr ""
 
@@ -750,15 +750,15 @@ msgid "When disabled, the Buy It Now option disappears as soon as the first bid 
 msgstr ""
 
 #: includes/Admin/views/settings.php:124
-msgid "Raising your own bid"
+msgid "Increase a winning bid"
 msgstr ""
 
 #: includes/Admin/views/settings.php:129
-msgid "Allow the highest bidder to bid against themselves"
+msgid "Let the highest bidder raise their own winning bid"
 msgstr ""
 
 #: includes/Admin/views/settings.php:131
-msgid "When disabled, a bidder who is already winning is told there is no need to bid again."
+msgid "The bidder who is winning can place a higher bid, for example to stay ahead of last-minute bids. When disabled, they are told they are already winning. Sellers can never bid on their own auctions."
 msgstr ""
 
 #: includes/Admin/views/settings.php:137
@@ -1229,7 +1229,7 @@ msgstr ""
 msgid "You are already the highest bidder on this auction."
 msgstr ""
 
-#: includes/Bidding.php:480
+#: includes/Bidding.php:476
 msgid "You cannot bid on your own auction."
 msgstr ""
 
@@ -1468,18 +1468,24 @@ msgstr ""
 msgid "This auction has already been paid for."
 msgstr ""
 
-#: includes/Frontend/Cart.php:64
+#. translators: %s: login URL.
+#: includes/Frontend/Cart.php:68
+#, php-format
+msgid "Please <a href=\"%s\">log in</a> to pay for the auction you won."
+msgstr ""
+
+#: includes/Frontend/Cart.php:78
 msgid "Only the winning bidder can purchase this auction."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:306
+#: includes/Frontend/Cart.php:320
 #, php-format
 msgid "Auction \"%s\" has been marked as paid."
 msgstr ""
 
 #. translators: %s: auction name.
-#: includes/Frontend/Cart.php:311
+#: includes/Frontend/Cart.php:325
 #, php-format
 msgid "Auction \"%s\" has been marked as unpaid."
 msgstr ""
@@ -1524,20 +1530,18 @@ msgstr ""
 msgid "Your time: %s"
 msgstr ""
 
-#. translators: %s: auction name.
 #: includes/Frontend/Frontend.php:167
 #, php-format
 msgid "Bidding opens: %s"
 msgstr ""
 
-#. translators: %s: auction name.
 #: includes/Frontend/Frontend.php:169
 #, php-format
 msgid "Auction ends: %s"
 msgstr ""
 
 #. translators: %s: number of bids.
-#: includes/Frontend/Frontend.php:431
+#: includes/Frontend/Frontend.php:432
 #, php-format
 msgid "Bid history (%s)"
 msgstr ""
@@ -1738,29 +1742,29 @@ msgid_plural "%s bids on running auctions were withdrawn."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Products/AuctionProduct.php:925
+#: includes/Products/AuctionProduct.php:949
 msgid "Buy it now"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:927
+#: includes/Products/AuctionProduct.php:951
 msgid "Pay for this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:929
+#: includes/Products/AuctionProduct.php:953
 msgid "View auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:931
+#: includes/Products/AuctionProduct.php:955
 msgid "Bid on this auction"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:965
+#: includes/Products/AuctionProduct.php:989
 #: templates/emails/bafw-auction-finished.php:37
 #: templates/emails/plain/bafw-auction-finished.php:32
 msgid "Winning bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:966
+#: includes/Products/AuctionProduct.php:990
 #: templates/emails/bafw-new-bid.php:35
 #: templates/emails/bafw-outbid.php:34
 #: templates/emails/plain/bafw-new-bid.php:30
@@ -1768,7 +1772,7 @@ msgstr ""
 msgid "Current bid:"
 msgstr ""
 
-#: includes/Products/AuctionProduct.php:968
+#: includes/Products/AuctionProduct.php:992
 msgid "Starting bid:"
 msgstr ""
 
@@ -1964,28 +1968,28 @@ msgid "Status"
 msgstr ""
 
 #: templates/myaccount/auctions.php:94
-#: templates/myaccount/auctions.php:136
+#: templates/myaccount/auctions.php:146
 msgid "Ends"
 msgstr ""
 
 #: templates/myaccount/auctions.php:97
-#: templates/myaccount/auctions.php:139
+#: templates/myaccount/auctions.php:149
 msgid "Actions"
 msgstr ""
 
-#: templates/myaccount/auctions.php:131
+#: templates/myaccount/auctions.php:141
 msgid "Not started"
 msgstr ""
 
-#: templates/myaccount/auctions.php:142
+#: templates/myaccount/auctions.php:152
 msgid "Pay now"
 msgstr ""
 
-#: templates/myaccount/auctions.php:146
+#: templates/myaccount/auctions.php:156
 msgid "Bid again"
 msgstr ""
 
-#: templates/myaccount/auctions.php:150
+#: templates/myaccount/auctions.php:160
 msgid "View"
 msgstr ""
 
@@ -2031,13 +2035,11 @@ msgstr ""
 msgid "You need an account to place a bid on this auction."
 msgstr ""
 
-#. translators: %s: the highest acceptable bid.
 #: templates/single-product/auction-bid-form.php:109
 #, php-format
 msgid "Enter %s or less"
 msgstr ""
 
-#. translators: %s: the minimum acceptable bid.
 #: templates/single-product/auction-bid-form.php:111
 #, php-format
 msgid "Enter %s or more"

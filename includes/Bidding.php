@@ -462,19 +462,15 @@ class Bidding {
 			);
 		}
 
-		/**
-		 * Filters whether a seller may bid on their own auction.
-		 *
-		 * Self bidding is blocked by default because it artificially inflates the price.
-		 *
-		 * @since 1.0.0
-		 * @param bool           $allowed Whether self bidding is allowed. Default false.
-		 * @param AuctionProduct $auction Auction product object.
-		 * @param int            $user_id Bidder user ID.
-		 */
-		$can_bid_on_own = (bool) apply_filters( 'bafw_can_bid_on_own_auction', false, $auction, $user_id );
+		// Sellers can never bid on their own auction: self bidding (shill bidding) artificially inflates the price.
+		// This rule is not filterable. The product author, the mapped seller and the marketplace vendor are all blocked.
+		$seller_ids = array(
+			absint( get_post_field( 'post_author', $auction->get_id() ) ),
+			bafw_get_auction_seller_id( $auction ),
+			bafw_get_auction_vendor_id( $auction ),
+		);
 
-		if ( ! $can_bid_on_own && bafw_get_auction_seller_id( $auction ) === $user_id ) {
+		if ( in_array( absint( $user_id ), $seller_ids, true ) ) {
 			return new \WP_Error(
 				'bafw_own_auction',
 				__( 'You cannot bid on your own auction.', 'bidra-auctions-for-woocommerce' )

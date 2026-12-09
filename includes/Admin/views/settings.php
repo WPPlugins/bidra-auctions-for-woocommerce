@@ -121,14 +121,14 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
 			<div class="field-group">
 				<div class="field-label">
-					<strong><?php esc_html_e( 'Raising your own bid', 'bidra-auctions-for-woocommerce' ); ?></strong>
+					<strong><?php esc_html_e( 'Increase a winning bid', 'bidra-auctions-for-woocommerce' ); ?></strong>
 				</div>
 				<div class="field">
 					<label for="bafw_current_bidder_can_bid">
 						<input name="bafw_current_bidder_can_bid" id="bafw_current_bidder_can_bid" type="checkbox" value="yes" <?php checked( get_option( 'bafw_current_bidder_can_bid' ), 'yes' ); ?> />
-						<?php esc_html_e( 'Allow the highest bidder to bid against themselves', 'bidra-auctions-for-woocommerce' ); ?>
+						<?php esc_html_e( 'Let the highest bidder raise their own winning bid', 'bidra-auctions-for-woocommerce' ); ?>
 					</label>
-					<p class="description"><?php esc_html_e( 'When disabled, a bidder who is already winning is told there is no need to bid again.', 'bidra-auctions-for-woocommerce' ); ?></p>
+					<p class="description"><?php esc_html_e( 'The bidder who is winning can place a higher bid, for example to stay ahead of last-minute bids. When disabled, they are told they are already winning. Sellers can never bid on their own auctions.', 'bidra-auctions-for-woocommerce' ); ?></p>
 				</div>
 			</div>
 

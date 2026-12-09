@@ -75,12 +75,12 @@ class MyAccount {
 
 			// Place the auctions item right after the orders item.
 			if ( 'orders' === $key ) {
-				$new_items[ self::ENDPOINT ] = __( 'Auctions', 'bidra-auctions-for-woocommerce' );
+				$new_items[ self::ENDPOINT ] = esc_html__( 'Auctions', 'bidra-auctions-for-woocommerce' );
 			}
 		}
 
 		if ( ! isset( $new_items[ self::ENDPOINT ] ) ) {
-			$new_items[ self::ENDPOINT ] = __( 'Auctions', 'bidra-auctions-for-woocommerce' );
+			$new_items[ self::ENDPOINT ] = esc_html__( 'Auctions', 'bidra-auctions-for-woocommerce' );
 		}
 
 		return $new_items;
@@ -107,7 +107,7 @@ class MyAccount {
 
 		remove_filter( 'the_title', array( $this, 'endpoint_title' ), 10 );
 
-		return __( 'Auctions', 'bidra-auctions-for-woocommerce' );
+		return esc_html__( 'Auctions', 'bidra-auctions-for-woocommerce' );
 	}
 
 	/**

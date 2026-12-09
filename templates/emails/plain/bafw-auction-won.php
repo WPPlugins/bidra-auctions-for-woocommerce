@@ -7,7 +7,7 @@
  *
  * @package BidraAuctionsForWooCommerce/Templates/Emails
  * @since 1.0.0
- * @version 1.3.0
+ * @version 1.3.4
  *
  * @var \BidraAuctionsForWooCommerce\Products\AuctionProduct $auction       Auction product object.
  * @var float                                               $amount        Winning bid.
@@ -31,8 +31,8 @@ echo "\n\n";
 do_action( 'bafw_email_auction_details', $auction, $email, true );
 
 echo esc_html__( 'Complete your purchase to secure the item:', 'bidra-auctions-for-woocommerce' ) . "\n";
-echo esc_url( $auction->add_to_cart_url() ) . "\n\n";
+echo esc_url( $auction->get_pay_url() ) . "\n\n";
 
 echo "\n----------------------------------------\n\n";
 
-echo wp_kses_post( apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ) ) );
+echo wp_kses_post( apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.

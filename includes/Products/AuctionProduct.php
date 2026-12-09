@@ -915,6 +915,30 @@ class AuctionProduct extends \WC_Product {
 	}
 
 	/**
+	 * Get the link the winner uses to pay for the auction.
+	 *
+	 * Unlike {@see add_to_cart_url()}, this does not depend on who is viewing: emails are
+	 * often sent from cron, where nobody is logged in, and must still link straight to the
+	 * cart. The add-to-cart request is validated when the winner opens the link.
+	 *
+	 * @since 1.3.4
+	 * @return string Pay URL, or the product permalink when the auction cannot be paid.
+	 */
+	public function get_pay_url() {
+		$payable = $this->is_closed() && $this->get_winner_id() && ! $this->is_paid() && ! $this->is_sold_offline() && $this->is_in_stock() && 'publish' === $this->get_status();
+		$url     = $payable ? add_query_arg( 'add-to-cart', $this->get_id(), $this->get_permalink() ) : $this->get_permalink();
+
+		/**
+		 * Filters the link the winner uses to pay for an auction.
+		 *
+		 * @since 1.3.4
+		 * @param string         $url     Pay URL.
+		 * @param AuctionProduct $auction Auction product object.
+		 */
+		return apply_filters( 'bafw_auction_pay_url', $url, $this );
+	}
+
+	/**
 	 * Get the add to cart button text used in product loops.
 	 *
 	 * @since 1.0.0

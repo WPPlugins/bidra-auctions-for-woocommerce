@@ -98,12 +98,12 @@ class Products {
 			$new_columns[ $key ] = $label;
 
 			if ( 'price' === $key ) {
-				$new_columns['bafw_auction'] = __( 'Auction', 'bidra-auctions-for-woocommerce' );
+				$new_columns['bafw_auction'] = esc_html__( 'Auction', 'bidra-auctions-for-woocommerce' );
 			}
 		}
 
 		if ( ! isset( $new_columns['bafw_auction'] ) ) {
-			$new_columns['bafw_auction'] = __( 'Auction', 'bidra-auctions-for-woocommerce' );
+			$new_columns['bafw_auction'] = esc_html__( 'Auction', 'bidra-auctions-for-woocommerce' );
 		}
 
 		return $new_columns;

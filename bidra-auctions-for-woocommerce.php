@@ -3,7 +3,7 @@
  * Plugin Name:       Bidra Auctions for WooCommerce
  * Plugin URI:        https://beautifulplugins.com/plugins/bidra-auctions-for-woocommerce-pro/
  * Description:       Bidra Auctions for WooCommerce is a plugin that allows you to create and manage auctions on your WooCommerce store. With this plugin, you can easily set up auction products, manage bids, and provide a seamless auction experience for your customers.
- * Version:           1.3.3
+ * Version:           1.3.4
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            BeautifulPlugins
@@ -42,8 +42,8 @@ require_once __DIR__ . '/vendor/autoload.php';
  * @since 1.0.0
  * @return Plugin The plugin instance.
  */
-function bidra_auctions_for_woocommerce() {
-	return Plugin::create( __FILE__, '1.3.3' );
+function bidra_auctions_for_woocommerce() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Prefixed with the full plugin slug.
+	return Plugin::create( __FILE__, '1.3.4' );
 }
 
 // Initialize the plugin.

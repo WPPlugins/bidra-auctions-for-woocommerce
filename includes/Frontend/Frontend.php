@@ -426,10 +426,12 @@ class Frontend {
 		}
 
 		$tabs['bafw_history'] = array(
-			'title'    => sprintf(
-				/* translators: %s: number of bids. */
-				__( 'Bid history (%s)', 'bidra-auctions-for-woocommerce' ),
-				number_format_i18n( $auction->get_bid_count() )
+			'title'    => esc_html(
+				sprintf(
+					/* translators: %s: number of bids. */
+					__( 'Bid history (%s)', 'bidra-auctions-for-woocommerce' ),
+					number_format_i18n( $auction->get_bid_count() )
+				)
 			),
 			'priority' => 25,
 			'callback' => array( $this, 'render_history_tab' ),

@@ -113,10 +113,22 @@ class WinnersTable extends \WP_List_Table {
 	 * @return string Column markup.
 	 */
 	public function column_auction( $item ) {
+		/**
+		 * Filters the row actions of an auction in the Winners tab.
+		 *
+		 * Each action is ready-made HTML (usually a link), keyed by an action ID.
+		 *
+		 * @since 1.3.4
+		 * @param string[] $actions Row action links.
+		 * @param object   $item    Auction product object.
+		 */
+		$actions = (array) apply_filters( 'bafw_winners_row_actions', array(), $item );
+
 		return sprintf(
-			'<strong><a href="%1$s">%2$s</a></strong>',
+			'<strong><a href="%1$s">%2$s</a></strong>%3$s',
 			esc_url( get_edit_post_link( $item->get_id() ) ),
-			esc_html( $item->get_name() )
+			esc_html( $item->get_name() ),
+			$this->row_actions( $actions )
 		);
 	}
 
@@ -207,13 +219,22 @@ class WinnersTable extends \WP_List_Table {
 	 * @return string Column markup.
 	 */
 	public function column_payment( $item ) {
-		return sprintf(
+		$html = sprintf(
 			'<span class="bafw-status bafw-status--%1$s">%2$s</span>',
 			$item->is_paid() ? 'sold' : 'scheduled',
 			$item->is_paid()
 				? esc_html__( 'Paid', 'bidra-auctions-for-woocommerce' )
 				: esc_html__( 'Awaiting payment', 'bidra-auctions-for-woocommerce' )
 		);
+
+		/**
+		 * Filters the payment column of an auction in the Winners tab.
+		 *
+		 * @since 1.3.4
+		 * @param string $html Column HTML.
+		 * @param object $item Auction product object.
+		 */
+		return wp_kses_post( apply_filters( 'bafw_winners_payment_column', $html, $item ) );
 	}
 
 	/**

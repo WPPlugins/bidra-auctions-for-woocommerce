@@ -1,0 +1,251 @@
+/* Bidra Auctions for WooCommerce — admin styles. */
+
+.bafw-wrap {
+	.bafw-nav-tabs {
+		margin-bottom: 1.5rem;
+	}
+
+	.bafw-tab-description {
+		max-width: 46rem;
+	}
+}
+
+.bafw-settings {
+	form {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2rem;
+	}
+
+	.bafw-form__content {
+		background: #fff;
+		border: 1px solid #c3c4c7;
+		border-radius: 4px;
+		flex: 1 1 32rem;
+		min-width: 20rem;
+		padding: 1.5rem;
+	}
+
+	.bafw-form__aside {
+		flex: 0 1 20rem;
+		min-width: 16rem;
+	}
+
+	.field-group {
+		border-bottom: 1px solid #f0f0f1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 1rem 0;
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	.field-section {
+		border-bottom: 0;
+		display: block;
+		padding-bottom: 0;
+
+		h3 {
+			margin: 0 0 0.25rem;
+		}
+
+		p {
+			color: #646970;
+			margin: 0;
+		}
+	}
+
+	.field-label {
+		flex: 0 0 14rem;
+	}
+
+	.field {
+		flex: 1 1 20rem;
+	}
+
+	.description {
+		color: #646970;
+		margin: 0.35rem 0 0;
+	}
+}
+
+.bafw-sidebar {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	margin-bottom: 1.5rem;
+
+	&__header {
+		border-bottom: 1px solid #f0f0f1;
+		padding: 0.75rem 1rem;
+
+		h2 {
+			font-size: 1rem;
+			margin: 0;
+		}
+	}
+
+	&__body {
+		padding: 1rem;
+	}
+}
+
+.bafw-shortcode-list,
+.bafw-feature-list {
+	margin: 0;
+	padding: 0;
+
+	li {
+		margin: 0 0 0.4rem;
+	}
+}
+
+.bafw-feature-list li::before {
+	content: "\2713";
+	color: #00a32a;
+	font-weight: 700;
+	margin-inline-end: 0.4rem;
+}
+
+// Auction column in the Products list table.
+.manage-column.column-bafw_auction {
+	width: 12ch;
+}
+
+.bafw-status {
+	border-radius: 2px;
+	display: inline-block;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1;
+	padding: 0.35em 0.6em;
+
+	&--running {
+		background: #d5e5f5;
+		color: #04447c;
+	}
+
+	&--scheduled {
+		background: #fcf3d4;
+		color: #674d00;
+	}
+
+	&--sold {
+		background: #d3f2dc;
+		color: #005c12;
+	}
+
+	&--failed {
+		background: #f5d5d5;
+		color: #8a2424;
+	}
+}
+
+.bafw-auction-summary {
+	.form-field label {
+		font-weight: 600;
+	}
+
+	&__value {
+		display: inline-block;
+	}
+}
+
+.bafw-status--archived {
+	background: #f0f0f1;
+	color: #50575e;
+	font-weight: 400;
+	margin-inline-start: 0.35rem;
+}
+
+.bafw-inline-checkbox {
+	display: inline-block;
+	margin: 0 1rem 0.35rem 0;
+}
+
+// Extend / restart controls in the Auction tab.
+.bafw-auction-manage {
+
+	.bafw-extend__select {
+		margin-inline-end: 0.35rem;
+		width: auto;
+	}
+}
+
+// Setup wizard.
+.bafw-setup {
+	max-width: 760px;
+
+	&__intro {
+		font-size: 14px;
+	}
+
+	&__card {
+		background: #fff;
+		border: 1px solid #c3c4c7;
+		border-radius: 4px;
+		margin: 0 0 16px;
+		padding: 16px 20px;
+
+		h2 {
+			margin-top: 0;
+		}
+	}
+
+	&__results {
+		list-style: disc;
+		margin-inline-start: 1.25rem;
+	}
+
+	&__actions {
+		align-items: center;
+		display: flex;
+		gap: 16px;
+	}
+}
+
+// Dashboard widget.
+.bafw-dashboard {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(3, 1fr);
+	margin: 0 0 12px;
+
+	&__item {
+		margin: 0;
+
+		a {
+			background: #f6f7f7;
+			border-radius: 4px;
+			color: inherit;
+			display: block;
+			padding: 12px;
+			text-align: center;
+			text-decoration: none;
+
+			&:hover,
+			&:focus {
+				background: #f0f0f1;
+			}
+		}
+	}
+
+	&__count {
+		display: block;
+		font-size: 24px;
+		line-height: 1.2;
+	}
+
+	&__label {
+		color: #50575e;
+		display: block;
+		font-size: 12px;
+	}
+
+	&__item--unpaid .bafw-dashboard__count {
+		color: #996800;
+	}
+}
